@@ -1,0 +1,13 @@
+{
+  "id": "checkmate-self-hosted",
+  "name": "Checkmate Self-Hosted",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "Self-hosted AGPL-3.0 uptime and infrastructure monitoring with HTTP, DNS, port, heartbeat and status pages; no published software quota or expiry.",
+  "watch_out": "Requires own Docker host and MongoDB, storage, backups and TLS. Capture agent is required for infrastructure metrics. Optional Checkmate Connect and third-party notification services are separate; infrastructure costs apply. AGPL obligations apply to modified network-served versions.",
+  "pricing_url": "https://github.com/bluewave-labs/checkmate",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-03",
+  "deployment_model": "self-hosted"
+}
