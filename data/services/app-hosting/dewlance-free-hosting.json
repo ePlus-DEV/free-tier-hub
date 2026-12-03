@@ -1,0 +1,13 @@
+{
+  "id": "dewlance-free-hosting",
+  "name": "Dewlance Free Hosting",
+  "category": "app-hosting",
+  "plan": "ongoing",
+  "free_limit": "1 GB disk space, 50 GB monthly bandwidth, PHP/MySQL, DirectAdmin, SSL, FTP and Softaculous; no website ads.",
+  "watch_out": "US hosting only; no email accounts or WordPress Manager. Bring your own domain or purchase one. Optional premium plan $6/year; card, commercial-use and overage terms not confirmed.",
+  "pricing_url": "https://www.dewlance.com/free-hosting",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "last_checked": "2026-12-03",
+  "deployment_model": "cloud"
+}
