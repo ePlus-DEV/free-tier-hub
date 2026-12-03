@@ -117,7 +117,11 @@ jobs:
             const existingBranch = execFileSync('git',
               ['ls-remote', '--heads', 'origin', 'refs/heads/' + branch],
               { encoding: 'utf8' }).trim();
-            if (existingBranch) continue;
+            // A previous run may have pushed the branch but failed to open its PR.
+            // The delivery workflow verifies the existing shard before reusing it.
+            if (existingBranch) {
+              console.log('Recovering existing delivery branch for Issue #' + issue.number);
+            }
             let candidate;
             try { candidate = parseCandidateIssue(issue.body || ''); } catch { continue; }
             if (candidate?.id !== id || catalogIds.has(id) || !fresh(candidate)) continue;
