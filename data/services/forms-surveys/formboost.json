@@ -1,0 +1,13 @@
+{
+  "id": "formboost",
+  "name": "Formboost",
+  "category": "forms-surveys",
+  "plan": "ongoing",
+  "free_limit": "500 submissions per month across 10 forms; one delivery destination per form (email, Slack, Discord or Telegram), with heuristic spam filtering.",
+  "watch_out": "Spam counts toward the quota. Excess submissions are stored with masked values and no notifications; upgrade to unlock them. Monthly allowance resets on the plan start day. Custom webhooks and auto-replies require a paid plan. Commercial-use permission is not explicit.",
+  "pricing_url": "https://formboost.app/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-03",
+  "deployment_model": "cloud"
+}
