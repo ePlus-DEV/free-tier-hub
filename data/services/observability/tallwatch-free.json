@@ -1,0 +1,13 @@
+{
+  "id": "tallwatch-free",
+  "name": "Tallwatch Free",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "10 monitors with 30-second checks from 3 regions; 3 team members, 1 custom-domain status page, email and Slack alerts, and on-call escalation.",
+  "watch_out": "Check history retained for 7 days; monitor and team caps apply. Paid upgrades are available; automatic overage billing is not confirmed.",
+  "pricing_url": "https://tallwatch.com/free-uptime-monitoring",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-02",
+  "deployment_model": "cloud"
+}
