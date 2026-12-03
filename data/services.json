@@ -14777,6 +14777,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "livck-cloud-free",
+    "name": "LIVCK Cloud Free",
+    "category": "observability",
+    "plan": "ongoing",
+    "free_limit": "10 monitored services, 120-second checks from 2 locations, 1 hosted status page, 50 notified subscribers per message, 30-day history and 2 monitored servers.",
+    "watch_out": "Business users only, including freelancers; one free organization per person. No extra team members, REST API or custom status page domain. SMS, calls and WhatsApp require purchased credits; optional paid upgrades.",
+    "pricing_url": "https://statuspage.de/en/free-uptime-monitoring",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-03",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "lldap-self-hosted-ldap",
     "name": "LLDAP Self-Hosted Lightweight LDAP",
     "category": "auth-security",
