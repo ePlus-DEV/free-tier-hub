@@ -14517,6 +14517,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "kite-free",
+    "name": "Kite Free",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Unlimited editors and viewers; 1 workspace with 3 files and 3 design systems; 100 agent actions per day through the hosted MCP server (Claude, ChatGPT, Cursor, Codex and other MCP clients); full design editor.",
+    "watch_out": "Agent actions reset daily and stop at the cap until upgraded; more files, workspaces, version history and unlimited agent actions need Pro ($16 per editor/month yearly or $20 monthly). Kite runs no AI model itself, so your agent's own plan or API usage is billed separately by its provider.",
+    "pricing_url": "https://kite.new/pricing",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-11-30",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "komari-server-monitor-self-hosted",
     "name": "Komari Open-Source Self-Hosted Server Monitor",
     "category": "observability",
