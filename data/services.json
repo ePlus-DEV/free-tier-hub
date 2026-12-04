@@ -13072,6 +13072,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "diun-self-hosted",
+    "name": "Diun Self-Hosted",
+    "category": "observability",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed container image update monitoring via registry tag and digest checks, with notifications; no vendor software quota or expiry.",
+    "watch_out": "Requires your own compute, container registry access and notification configuration. Registry rate limits, hosting and third-party notification fees may apply. Detects updates rather than automatically applying them; protect registry credentials and container platform access.",
+    "pricing_url": "https://github.com/crazy-max/diun",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-04",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "dnsmon-self-hosted-dns-monitor",
     "name": "dnsmon Self-Hosted DNS Propagation and Change Monitor",
     "category": "dns-cdn",
