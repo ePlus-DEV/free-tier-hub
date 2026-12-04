@@ -14413,6 +14413,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "ipgeolocation-io-developer",
+    "name": "IPGeolocation.io Developer",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "1,000 API credits per day, renewed at 00:00 UTC; free IP geolocation, country, currency, basic ASN and time-zone data.",
+    "watch_out": "Standard IP lookups use 1 credit; requests return HTTP 429 after the daily allowance is exhausted, with no free-plan overage billing. Domain lookups, security/VPN/proxy/Tor data, bulk requests, additional API keys and browser CORS/Request Origin support require paid plans. Keep the API key on a server; commercial and production use is allowed subject to the Terms of Service.",
+    "pricing_url": "https://ipgeolocation.io/pricing.html",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-04",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "isa-restest-local",
     "name": "RESTest (ISA Group)",
     "category": "testing-qa",
