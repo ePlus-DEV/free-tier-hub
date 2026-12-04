@@ -1,0 +1,13 @@
+{
+  "id": "backrest-self-hosted",
+  "name": "Backrest Self-Hosted",
+  "category": "storage",
+  "plan": "ongoing",
+  "free_limit": "GPL-3.0 open-source backup management software with scheduled restic backups, snapshot browsing, file restoration and repository maintenance; no vendor-imposed software quota.",
+  "watch_out": "Supply your own machine, backup storage and restic repositories. Remote object storage, transfers and notification services may incur separate charges. Secure the web interface and backup credentials; redistribution is subject to GPL-3.0 obligations.",
+  "pricing_url": "https://github.com/garethgeorge/backrest",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-04",
+  "deployment_model": "self-hosted"
+}
