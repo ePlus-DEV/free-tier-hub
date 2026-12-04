@@ -14517,6 +14517,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "keenable-search-api-free",
+    "name": "Keenable Search API Free",
+    "category": "search",
+    "plan": "ongoing",
+    "free_limit": "100,000 requests per month per organization for web search and page fetch with an API key; default 10 requests/second, no hourly cap. Without a key: 1,000 requests/hour and 10 requests/second per IP.",
+    "watch_out": "The monthly allowance resets on the day the organization was created, not on the first of the month. Keyless calls share a public per-IP pool, so on shared hosting the headroom depends on other traffic from the same address. Usage beyond the allowance is pay-as-you-go. Commercial-use terms require review.",
+    "pricing_url": "https://keenable.ai/pricing",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-03",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "keploy-open-source-api-testing",
     "name": "Keploy Open-Source API Testing",
     "category": "testing-qa",
