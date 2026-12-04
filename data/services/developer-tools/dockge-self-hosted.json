@@ -1,0 +1,13 @@
+{
+  "id": "dockge-self-hosted",
+  "name": "Dockge Self-Hosted",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed Docker Compose stack manager with stack editing, lifecycle controls, interactive web terminal and multi-host agent support; no vendor-imposed usage quota.",
+  "watch_out": "Requires your own Linux host and Docker 20+ or Podman with podman-docker; compute and storage are not included. Secure access to the management interface and container engine. MIT license permits commercial use subject to its notice requirements.",
+  "pricing_url": "https://github.com/louislam/dockge",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-04",
+  "deployment_model": "self-hosted"
+}
