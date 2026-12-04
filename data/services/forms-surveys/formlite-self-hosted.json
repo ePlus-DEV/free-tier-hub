@@ -1,0 +1,13 @@
+{
+  "id": "formlite-self-hosted",
+  "name": "Formlite Self-Hosted",
+  "category": "forms-surveys",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed HTML form submission backend with multiple workspaces and forms, SQLite submission inbox, signed webhooks and spam filtering.",
+  "watch_out": "Self-hosted only; requires your own Docker host and persistent storage. Mailgun email delivery and external identity providers may incur separate costs. No hosted free infrastructure is included.",
+  "pricing_url": "https://www.formlite.org/",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-04",
+  "deployment_model": "self-hosted"
+}
