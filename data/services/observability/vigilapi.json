@@ -1,0 +1,13 @@
+{
+  "id": "vigilapi",
+  "name": "VigilAPI",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "Monitor 3 public APIs with checks every 24 hours, Slack webhook alerts, response diff viewer and 7-day history.",
+  "watch_out": "Manual checks, faster monitoring and longer retention require Pro ($10/month). Private network endpoints are unsupported. Commercial-use terms and automatic overage behavior are not explicitly confirmed.",
+  "pricing_url": "https://www.vigilapi.com/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-03",
+  "deployment_model": "cloud"
+}
