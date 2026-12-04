@@ -1,0 +1,13 @@
+{
+  "id": "dumbmonit-self-hosted",
+  "name": "DumbMonit Self-hosted",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed self-hosted monitoring software with host and network checks, agents, alerts and status pages; no subscription quota specified.",
+  "watch_out": "Provide your own server, storage and operations; infrastructure and external notification services may cost money. Early-stage software; some integrations have only been tested in test environments. MIT license permits commercial use subject to its notice requirements.",
+  "pricing_url": "https://github.com/selfhostr/dumbmonit",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-04",
+  "deployment_model": "self-hosted"
+}
