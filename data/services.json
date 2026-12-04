@@ -13462,6 +13462,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "formboost",
+    "name": "Formboost",
+    "category": "forms-surveys",
+    "plan": "ongoing",
+    "free_limit": "500 submissions per month across 10 forms; one delivery destination per form (email, Slack, Discord or Telegram), with heuristic spam filtering.",
+    "watch_out": "Spam counts toward the quota. Excess submissions are stored with masked values and no notifications; upgrade to unlock them. Monthly allowance resets on the plan start day. Custom webhooks and auto-replies require a paid plan. Commercial-use permission is not explicit.",
+    "pricing_url": "https://formboost.app/pricing",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-03",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "formcraft-self-hosted-form-builder",
     "name": "FormCraft Self-Hosted Form Builder",
     "category": "forms-surveys",
@@ -17615,6 +17628,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-10",
     "deployment_model": "local"
+  },
+  {
+    "id": "vigilapi",
+    "name": "VigilAPI",
+    "category": "observability",
+    "plan": "ongoing",
+    "free_limit": "Monitor 3 public APIs with checks every 24 hours, Slack webhook alerts, response diff viewer and 7-day history.",
+    "watch_out": "Manual checks, faster monitoring and longer retention require Pro ($10/month). Private network endpoints are unsupported. Commercial-use terms and automatic overage behavior are not explicitly confirmed.",
+    "pricing_url": "https://www.vigilapi.com/pricing",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-03",
+    "deployment_model": "cloud"
   },
   {
     "id": "visualping-free",
