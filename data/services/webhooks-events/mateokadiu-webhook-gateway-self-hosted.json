@@ -1,0 +1,13 @@
+{
+  "id": "mateokadiu-webhook-gateway-self-hosted",
+  "name": "Mateo Kadiu Webhook Gateway Self-Hosted",
+  "category": "webhooks-events",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed self-hosted webhook gateway with signature verification, persistent event storage, routing, filtering, retries and replay; no software subscription required.",
+  "watch_out": "Requires your own compute, PostgreSQL, queue infrastructure, public HTTPS endpoint and operational security; hosting and bandwidth are not included. Review upstream maturity and dependency licenses before production use.",
+  "pricing_url": "https://github.com/mateokadiu/webhook-gateway",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-04",
+  "deployment_model": "self-hosted"
+}
