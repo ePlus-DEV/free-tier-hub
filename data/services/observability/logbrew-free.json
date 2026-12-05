@@ -1,0 +1,13 @@
+{
+  "id": "logbrew-free",
+  "name": "LogBrew Free",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "100,000 errors, 50 GB of logs, 50 GB of app metrics and 50 million trace spans per month; unlimited team members and projects; 30-day retention",
+  "watch_out": "Each signal is metered separately and resets monthly. When one reaches its limit, only that signal pauses until the reset; there are no overage charges. Free has no SLA. Release artifacts are capped at 5 GB. Commercial-use terms are not stated on the pricing page.",
+  "pricing_url": "https://logbrew.co/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-05",
+  "deployment_model": "cloud"
+}
