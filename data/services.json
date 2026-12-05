@@ -17005,6 +17005,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "splitforms-free",
+    "name": "splitforms Free",
+    "category": "forms-surveys",
+    "plan": "ongoing",
+    "free_limit": "500 form submissions per month, unlimited forms, owner email notifications, spam filtering and submissions dashboard.",
+    "watch_out": "Monthly renewal introduced November 23, 2026; older pricing FAQ describes the superseded lifetime quota. HTTP 429 at quota exhaustion until next month; no overage charges. Webhooks, integrations, file uploads and team seats require paid plans. Commercial-use terms not explicitly confirmed.",
+    "pricing_url": "https://splitforms.com/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-04",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "statuscake-free",
     "name": "StatusCake Free",
     "category": "observability",
