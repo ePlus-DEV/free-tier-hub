@@ -4,7 +4,7 @@
   "category": "observability",
   "plan": "ongoing",
   "free_limit": "100,000 errors, 50 GB of logs and product actions combined, 50 GB of app metrics and 50 million trace spans per month; unlimited team members and projects; 30-day retention",
-  "watch_out": "Each signal is metered separately and resets monthly, and logs and product actions share one allowance. When one reaches its limit, only that signal pauses until the reset; there are no overage charges. Free has no SLA. Release artifacts are capped at 5 GB. Commercial-use terms are not stated on the pricing page.",
+  "watch_out": "Each allowance is metered separately and resets monthly, and logs and product actions share one allowance. When an allowance runs out, only the signals it covers pause until the reset, so logs and product actions pause together while the other allowances keep working; there are no overage charges. Free has no SLA. Release artifacts are capped at 5 GB. Commercial-use terms are not stated on the pricing page.",
   "pricing_url": "https://logbrew.co/pricing",
   "credit_card": "no",
   "commercial_use": "check",
