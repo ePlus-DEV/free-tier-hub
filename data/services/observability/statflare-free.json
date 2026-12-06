@@ -1,0 +1,13 @@
+{
+  "id": "statflare-free",
+  "name": "Statflare Free",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "3 HTTP GET monitors, 5-minute checks, 1 public status page, email alerts and SSL expiry warnings 7 days before expiry.",
+  "watch_out": "Hosted status page uses a statflare.dev subdomain. Other HTTP methods, faster checks, custom domains and additional monitors require paid plans. Automatic overage handling and commercial-use permission are not explicitly confirmed.",
+  "pricing_url": "https://statflare.dev/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-06",
+  "deployment_model": "cloud"
+}
