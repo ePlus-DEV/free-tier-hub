@@ -159,8 +159,8 @@ test('directory exposes unique search/category controls and official sources for
     const suggestService = 'https://github.com/ePlus-DEV/free-tier-hub/issues/new?template=suggest-service.yml';
     const formConfig = fs.readFileSync(new URL('../.github/ISSUE_TEMPLATE/config.yml', import.meta.url), 'utf8');
     assert.match(formConfig, /^blank_issues_enabled: false$/m);
-    const detail = fs.readFileSync(path.join(output, 'service/chatgpt-free/index.html'), 'utf8');
-    for (const page of [html, detail]) {
+    const contributionDetail = fs.readFileSync(path.join(output, 'service/chatgpt-free/index.html'), 'utf8');
+    for (const page of [html, contributionDetail]) {
       const nav = page.match(/<nav class="primary-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
       const footer = page.match(/<footer class="site-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0];
       assert.ok(nav?.includes(`href="${suggestService}">Contribute</a>`));
