@@ -156,6 +156,19 @@ test('directory exposes unique search/category controls and official sources for
       assert.ok(page.includes('id="header-search-form" role="search" method="get" action="https://free-tier.eplus.dev/#explore"'));
       assert.match(page, /id="header-search" name="q" type="search"/);
     }
+    const suggestService = 'https://github.com/ePlus-DEV/free-tier-hub/issues/new?template=suggest-service.yml';
+    const formConfig = fs.readFileSync(new URL('../.github/ISSUE_TEMPLATE/config.yml', import.meta.url), 'utf8');
+    assert.match(formConfig, /^blank_issues_enabled: false$/m);
+    const detail = fs.readFileSync(path.join(output, 'service/chatgpt-free/index.html'), 'utf8');
+    for (const page of [html, detail]) {
+      const nav = page.match(/<nav class="primary-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+      const footer = page.match(/<footer class="site-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0];
+      assert.ok(nav?.includes(`href="${suggestService}">Contribute</a>`));
+      assert.ok(footer?.includes(`href="${suggestService}">Contribute</a>`));
+      assert.ok(footer?.includes('href="https://github.com/ePlus-DEV/free-tier-hub/blob/main/CONTRIBUTING.md">Contribution guide</a>'));
+      assert.ok(page.includes(`class="github-button" href="${suggestService}" aria-label="Suggest a service on GitHub"`));
+      assert.doesNotMatch(page, /\/issues\/new\/choose/);
+    }
     // Support links must be available on every page without confusing them with provider pricing.
     for (const page of [html, fs.readFileSync(path.join(output, 'service/chatgpt-free/index.html'), 'utf8')]) {
       assert.match(page, /<nav class="primary-nav"[\s\S]*?<a href="https:\/\/eplus\.dev\/page\/donate" target="_blank" rel="noopener noreferrer">Support<\/a><\/nav>/);

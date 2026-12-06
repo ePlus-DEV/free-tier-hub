@@ -23,6 +23,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const assetVersion = name => createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'site/assets', name))).digest('hex').slice(0, 12);
 export const DEFAULT_URL = 'https://free-tier.eplus.dev/';
 const REPOSITORY = 'https://github.com/ePlus-DEV/free-tier-hub';
+const SUGGEST_SERVICE_URL = REPOSITORY + '/issues/new?template=suggest-service.yml';
 const SUPPORT_URL = 'https://eplus.dev/page/donate';
 const SPONSORS_URL = 'https://github.com/sponsors/ePlus-DEV';
 const GA_ID = 'G-9YPGG0XEZV';
@@ -215,7 +216,7 @@ function document(absolute, title, description, relative, content, structuredDat
     '<a href="', tag(absolute('categories/')), '"', relative === 'categories/' ? ' aria-current="page"' : '', '>Categories</a>',
     '<a href="', tag(absolute('compare/')), '"', relative === 'compare/' ? ' aria-current="page"' : '', '>Compare</a>',
     '<a href="', tag(absolute('education/')), '"', relative === 'education/' ? ' aria-current="page"' : '', '>Education</a>',
-    '<a href="', tag(REPOSITORY + '/blob/main/CONTRIBUTING.md'), '">Contribute</a>',
+    '<a href="', tag(SUGGEST_SERVICE_URL), '">Contribute</a>',
     '<a href="', tag(SUPPORT_URL), '" target="_blank" rel="noopener noreferrer">Support</a></nav>',
     '<div class="header-actions">',
     '<button class="header-search-toggle" id="header-search-toggle" type="button" ',
@@ -224,8 +225,8 @@ function document(absolute, title, description, relative, content, structuredDat
     '<button class="theme-toggle" id="theme-toggle" type="button" ',
     'aria-label="Switch to dark appearance" aria-pressed="false" title="Dark mode">',
     glyph('moon'), glyph('sun'), '</button>',
-    '<a class="github-button" href="', tag(REPOSITORY + '/issues/new/choose'),
-    '" rel="noopener noreferrer">', glyph('github'), 'GitHub</a>',
+    '<a class="github-button" href="', tag(SUGGEST_SERVICE_URL),
+    '" aria-label="Suggest a service on GitHub" rel="noopener noreferrer">', glyph('github'), 'GitHub</a>',
     '<button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" ',
     'aria-controls="primary-nav" aria-label="Open navigation">',
     glyph('menu'), '</button></div></div>',
@@ -251,7 +252,8 @@ function document(absolute, title, description, relative, content, structuredDat
     '<a href="', tag(absolute('llms.txt')), '">llms.txt</a>',
     '<a href="', tag(absolute('agents.md')), '">agents.md</a>',
     '<a href="', tag(REPOSITORY + '/blob/main/docs/cost-safety.md'), '">Cost safety</a>',
-    '<a href="', tag(REPOSITORY + '/blob/main/CONTRIBUTING.md'), '">Contribute</a>',
+    '<a href="', tag(SUGGEST_SERVICE_URL), '">Contribute</a>',
+    '<a href="', tag(REPOSITORY + '/blob/main/CONTRIBUTING.md'), '">Contribution guide</a>',
     '<a href="', tag(SUPPORT_URL), '" target="_blank" rel="noopener noreferrer">Donate / Support</a>',
     '<a href="', tag(SPONSORS_URL), '" target="_blank" rel="noopener noreferrer">GitHub Sponsors</a></div>',
     '</div><div class="footer-bottom"><span>© Free Tier Hub · Community-maintained.</span>',
