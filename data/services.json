@@ -14101,6 +14101,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "grok-free",
+    "name": "Grok Free",
+    "category": "ai-assistants",
+    "plan": "ongoing",
+    "free_limit": "$0/month plan with limited Grok Chat and Grok Build agent requests; X posting, replies and follows are also included. No public fixed numerical allowance is stated on the pricing page.",
+    "watch_out": "Free chat and coding-agent access is not a free public API allowance. Exact quotas, reset periods and model availability can change; paid plans offer higher limits. Card requirement and commercial-use rights are not explicitly confirmed.",
+    "pricing_url": "https://grok.com/pricing",
+    "credit_card": "check",
+    "commercial_use": "check",
+    "last_checked": "2026-12-05",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "guga-nexus-local-notifications",
     "name": "GuGa Nexus",
     "category": "email-notifications",
