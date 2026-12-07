@@ -122,3 +122,16 @@ test('new trusted JSON Issues are normalized while historical Issues remain unch
   assert.match(workflow, /issue\.body\.trim\(\)\.startsWith\('\{'\)/);
   assert.match(workflow, /gh api --method PATCH/);
 });
+
+test('queued delivery retains pending events and reads live trusted Issue content', () => {
+  const workflow = fs.readFileSync(
+    new URL('../.github/workflows/catalog-candidate-queue.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /concurrency:\n  group: catalog-candidate-delivery\n  queue: max\n  cancel-in-progress: false/);
+  const deployment = workflow.split('      - name: Resolve deployment evidence')[1]
+    .split('      - name: Validate bot token')[0];
+  assert.match(deployment, /gh api "repos\/\$GITHUB_REPOSITORY\/issues\/\$ISSUE_NUMBER" > \/tmp\/live-candidate-issue\.json/);
+  assert.match(deployment, /issue\.state !== 'open'/);
+  assert.match(deployment, /'OWNER', 'MEMBER', 'COLLABORATOR'/);
+  assert.match(deployment, /liveIssue\.title !== '\[catalog-candidate\] ' \+ original\.id/);
+  assert.doesNotMatch(deployment, /github\.event\.issue\.body|ISSUE_BODY:/);
+});

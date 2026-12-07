@@ -17,10 +17,11 @@ permissions:
   pull-requests: write
   issues: write
 
-# Serialize delivery capacity decisions across candidate issues. Superseded pending
-# workflow runs remain recoverable from their canonical candidate Issues.
+# Serialize delivery capacity decisions across candidate issues without dropping
+# pending issue/evidence events. Canonical Issues remain recoverable by backlog.
 concurrency:
   group: catalog-candidate-delivery
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -131,11 +132,22 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}
-          ISSUE_BODY: ${{ github.event_name == 'workflow_dispatch' && steps.queued_issue.outputs.body || github.event.issue.body }}
         run: |
           set -euo pipefail
-          printf '%s' "$ISSUE_BODY" > /tmp/issue-candidate.txt
+          # The queued event snapshot may predate an Issue format repair.
+          # Read the same live trusted Issue that duplicate classification uses.
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > /tmp/live-candidate-issue.json
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments?per_page=100" > /tmp/candidate-comments.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const issue = JSON.parse(fs.readFileSync('/tmp/live-candidate-issue.json', 'utf8'));
+          if (issue.pull_request || issue.state !== 'open' ||
+              !['OWNER', 'MEMBER', 'COLLABORATOR'].includes(issue.author_association) ||
+              typeof issue.body !== 'string') {
+            throw Error('Expected a live open trusted candidate Issue');
+          }
+          fs.writeFileSync('/tmp/issue-candidate.txt', issue.body);
+          NODE
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { validateCandidate } from './scripts/catalog.mjs';
@@ -143,6 +155,10 @@ jobs:
           import { parseCandidateIssue } from './scripts/catalog-issue-format.mjs';
           const original = parseCandidateIssue(fs.readFileSync('/tmp/issue-candidate.txt', 'utf8'));
           validateCandidate(original);
+          const liveIssue = JSON.parse(fs.readFileSync('/tmp/live-candidate-issue.json', 'utf8'));
+          if (liveIssue.title !== '[catalog-candidate] ' + original.id) {
+            throw Error('Live candidate Issue title does not match its JSON ID');
+          }
           const comments = JSON.parse(fs.readFileSync('/tmp/candidate-comments.json', 'utf8')).flat();
           const candidate = resolveCandidateDeployment(original, comments);
           if (!candidate) {
