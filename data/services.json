@@ -16809,6 +16809,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "sdnbros-webhook-free",
+    "name": "Webhook by SDNBros",
+    "category": "webhooks-events",
+    "plan": "ongoing",
+    "free_limit": "1 project, 1,000 events/month, 3-day retention, HTTPS ingress, webhook tester and localhost forwarding.",
+    "watch_out": "Intended for side projects and learning; new events receive HTTP 429 at the monthly limit until reset. Paid subscription starts only when selected; Starter costs $19/month. Best-effort availability; payload bodies lack application-layer encryption. Commercial use not confirmed.",
+    "pricing_url": "https://webhook.sdnbros.app/pricing",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-06",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "sen-contact-form",
     "name": "SEN Contact Form Self-Hosted Backend",
     "category": "forms-surveys",
@@ -17028,6 +17041,19 @@
     "credit_card": "no",
     "commercial_use": "check",
     "last_checked": "2026-12-04",
+    "deployment_model": "cloud"
+  },
+  {
+    "id": "statflare-free",
+    "name": "Statflare Free",
+    "category": "observability",
+    "plan": "ongoing",
+    "free_limit": "3 HTTP GET monitors, 5-minute checks, 1 public status page, email alerts and SSL expiry warnings 7 days before expiry.",
+    "watch_out": "Hosted status page uses a statflare.dev subdomain. Other HTTP methods, faster checks, custom domains and additional monitors require paid plans. Automatic overage handling and commercial-use permission are not explicitly confirmed.",
+    "pricing_url": "https://statflare.dev/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-06",
     "deployment_model": "cloud"
   },
   {
