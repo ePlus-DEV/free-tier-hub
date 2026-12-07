@@ -14114,6 +14114,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "grok-for-builders",
+    "name": "Grok for Builders (Ultra)",
+    "category": "ai-assistants",
+    "plan": "limited-duration",
+    "free_limit": "Accepted developers and open-source maintainers receive Grok Ultra (normally US$200/month), with a shared usage pool for Grok Build, Grok API, Grok Chat, Imagine, Voice and Grok Bot, plus X benefits, early feature access and direct team feedback.",
+    "watch_out": "Application and acceptance required; sponsorship length, application deadline, geographic eligibility and exact usage quota are not published. Classified conservatively as a conditional promotional offer, not guaranteed permanent free access. Third-party models in Grok Build may be billed separately. Do not interpret as unlimited API or $200 cash credits.",
+    "pricing_url": "https://grok.com/builders",
+    "credit_card": "check",
+    "commercial_use": "check",
+    "last_checked": "2026-12-05",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "grok-free",
     "name": "Grok Free",
     "category": "ai-assistants",
@@ -17953,6 +17966,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-09",
     "deployment_model": "local"
+  },
+  {
+    "id": "x-api-promotional-credits",
+    "name": "X API Promotional Credits",
+    "category": "developer-tools",
+    "plan": "limited-duration",
+    "free_limit": "Eligible pay-per-use accounts can earn up to US$70 one-time bonus X API credits: $20 after the first credit purchase with an eligible first card, plus a match of the first successful auto-recharge up to $50. Bonus credits expire three months after grant.",
+    "watch_out": "Requires actual paid purchases/recharge and eligible credit or debit card; adding a card or enabling auto-recharge alone does not qualify. Prepaid cards are excluded; one grant per account and physical card for each incentive. Rollout may not be enabled for every account. Auto-recharge incurs real charges; disable when unnecessary and set spending limits. Not an ongoing free API tier.",
+    "pricing_url": "https://docs.x.com/x-api/getting-started/free-credits",
+    "credit_card": "yes",
+    "commercial_use": "check",
+    "last_checked": "2026-12-05",
+    "deployment_model": "cloud"
   },
   {
     "id": "xtdb-self-hosted-bitemporal-sql",
