@@ -13670,6 +13670,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "formkove-free",
+    "name": "Formkove Free",
+    "category": "forms-surveys",
+    "plan": "ongoing",
+    "free_limit": "300 form submissions per month (resets on the first day of each month UTC), 10 forms per workspace by default, 2 verified email recipients per form, AI spam filtering, honeypot, Cloudflare Turnstile with own keys, CSV export and hosted MCP access.",
+    "watch_out": "Submissions stop at the monthly cap without overage billing. AI-flagged spam counts; honeypot or Turnstile blocks do not. The form cap may be raised on request. Solo workspace only; no file uploads. Eligible new free accounts receive advanced AI features and up to 3 integrations only for the first 50 counted submissions or 30 days, whichever comes first. Commercial use is allowed per the provider's confirmation, subject to fair use and prohibited-data terms.",
+    "pricing_url": "https://formkove.com/docs/limits/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-06",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "formlite-self-hosted",
     "name": "Formlite Self-Hosted",
     "category": "forms-surveys",
