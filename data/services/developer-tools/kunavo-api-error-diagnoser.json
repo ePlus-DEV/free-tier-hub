@@ -1,0 +1,13 @@
+{
+  "id": "kunavo-api-error-diagnoser",
+  "name": "Kunavo AI API Error Diagnoser",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free browser-based inspection of redacted AI API errors, SDK error text and server-sent events; distinguishes authentication, quota, credit, rate-limit and streaming failures. No sign-in, payment card or API key required for this utility; no numerical usage allowance or reset period published.",
+  "watch_out": "Error parsing runs in the browser tab, according to the provider. Remove credentials and customer data before pasting. The tool does not test API keys, call models, validate billing or resolve every ambiguous error. Kunavo's paid API gateway is excluded. Commercial-use rights are not explicitly confirmed.",
+  "pricing_url": "https://kunavo.com/tools/api-error-diagnoser",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-07",
+  "deployment_model": "local"
+}
