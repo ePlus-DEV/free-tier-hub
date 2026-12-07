@@ -1,0 +1,13 @@
+{
+  "id": "grok-for-builders",
+  "name": "Grok for Builders (Ultra)",
+  "category": "ai-assistants",
+  "plan": "limited-duration",
+  "free_limit": "Accepted developers and open-source maintainers receive Grok Ultra (normally US$200/month), with a shared usage pool for Grok Build, Grok API, Grok Chat, Imagine, Voice and Grok Bot, plus X benefits, early feature access and direct team feedback.",
+  "watch_out": "Application and acceptance required; sponsorship length, application deadline, geographic eligibility and exact usage quota are not published. Classified conservatively as a conditional promotional offer, not guaranteed permanent free access. Third-party models in Grok Build may be billed separately. Do not interpret as unlimited API or $200 cash credits.",
+  "pricing_url": "https://grok.com/builders",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "last_checked": "2026-12-05",
+  "deployment_model": "cloud"
+}
