@@ -4,7 +4,7 @@
   "category": "app-hosting",
   "plan": "ongoing",
   "free_limit": "1 always-on service; 0.5 shared vCPU; 512 MB RAM; SSL; 30-day logs",
-  "watch_out": "No custom domain on Starter, only belmo.io subdomain; commercial terms unconfirmed.",
+  "watch_out": "No custom domain on Starter, only belmo.io subdomain; custom domains start at $7/month. Managed PostgreSQL and Redis are separate paid add-ons starting at $19/month and $10/month respectively. Commercial terms unconfirmed.",
   "pricing_url": "https://belmo.io/pricing",
   "credit_card": "no",
   "commercial_use": "check",
