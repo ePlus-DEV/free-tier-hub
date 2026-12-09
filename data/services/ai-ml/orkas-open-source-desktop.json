@@ -1,0 +1,13 @@
+{
+  "id": "orkas-open-source-desktop",
+  "name": "Orkas Open-Source Desktop",
+  "category": "ai-ml",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed desktop application for macOS and Windows. Use local project files with Commander and specialist agents through your own model credentials or a compatible local endpoint. The open-source edition requires no Orkas account, card or recurring Orkas model allowance.",
+  "watch_out": "Provide your own model endpoint, credentials and any required compute. Separate model-provider terms and charges apply; local models need suitable hardware. The hosted Orkas model service, account credits, cloud sync and app publishing are separate from this source edition.",
+  "pricing_url": "https://github.com/Orkas-AI/Orkas",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "local",
+  "last_checked": "2026-12-10"
+}
