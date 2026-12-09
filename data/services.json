@@ -16497,6 +16497,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "postto-free",
+    "name": "PostTo Free",
+    "category": "forms-surveys",
+    "plan": "ongoing",
+    "free_limit": "50 delivered emails per month, 1 form endpoint, 7-day submission history, dashboard and baseline spam filtering.",
+    "watch_out": "Free submissions are rejected after the monthly quota until renewal; no free-plan overage. Paid plans have metered overage. Advanced filtering and webhooks require paid plans.",
+    "pricing_url": "https://postto.dev/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-09",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "predator-open-source-load-testing",
     "name": "Predator Open Source Load Testing",
     "category": "testing-qa",
