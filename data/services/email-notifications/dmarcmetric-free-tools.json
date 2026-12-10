@@ -1,0 +1,13 @@
+{
+  "id": "dmarcmetric-free-tools",
+  "name": "DMARCmetric Email Authentication Tools",
+  "category": "email-notifications",
+  "plan": "ongoing",
+  "free_limit": "11 browser tools with no account: DMARC and SPF checkers, a DKIM lookup, DMARC, SPF and DKIM record generators, a BIMI checker, MX and CNAME lookups, an email header analyzer and a DMARC aggregate report analyzer (.xml, .xml.gz, .zip). The pricing page lists all 11 as free with no sign-up and no limits.",
+  "watch_out": "One-off checks only; ongoing DMARC report monitoring needs an account (DMARCmetric Free). The checkers and lookups query Google's public DNS-over-HTTPS resolver (Cloudflare's as a fallback) directly from your browser, so the domain names you check go to Google, or to Cloudflare on fallback; the BIMI checker contacts the logo's host only if you click Show logo. The header and report analyzers and the generators run entirely in the browser and upload nothing; the report analyzer takes files up to 25 MB each (64 MB once decompressed) and reads the first file inside a .zip.",
+  "pricing_url": "https://dmarcmetric.com/tools.html",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-10"
+}

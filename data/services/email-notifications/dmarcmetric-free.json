@@ -4,7 +4,7 @@
   "category": "email-notifications",
   "plan": "ongoing",
   "free_limit": "Hosted DMARC aggregate report monitoring for 1 domain: up to 10,000 messages a month in the reports, 30 days of history, sending sources named by provider, SPF/DKIM alignment per source, email alerts and digests. The free plan has no time limit.",
-  "watch_out": "A DMARCmetric account is required (one Free account per owner), and you add the rua address it gives you to your domain's DMARC record. A Free account that receives more than 10,000 messages in the current or the previous calendar month has its dashboard, digest numbers and sender/spoofing alerts locked until it upgrades or a full calendar month stays under the limit; reports are still collected. Paid plans are priced per domain; the first paid subscription includes a 14-day trial and needs a card at checkout.",
+  "watch_out": "A DMARCmetric account is required (one Free account per owner), and you add the rua address it gives you to your domain's DMARC record. A Free account that receives more than 10,000 messages in the current or the previous calendar month has its dashboard, digest numbers and report-based alerts (new sender, spoofing, failure spike, policy change) locked until it upgrades or a full calendar month stays under the limit; reports are still collected. Starter is priced per domain and Scale per domain package. The first paid subscription includes a 14-day trial with a card collected at checkout, except for an account over the Free limit, which upgrades without a trial and is charged at checkout.",
   "pricing_url": "https://dmarcmetric.com/pricing.html",
   "credit_card": "no",
   "commercial_use": "yes",
