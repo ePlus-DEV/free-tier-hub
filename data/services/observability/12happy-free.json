@@ -1,0 +1,13 @@
+{
+  "id": "12happy-free",
+  "name": "12happy Free",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "Free forever: 50 uptime monitors checked every 5 minutes (HTTP, keyword, ping and TCP), alerts by email, Slack, Microsoft Teams, Discord and Telegram, 1 public status page on a 12happy address, 3 months of history, 1 user and 1 API key.",
+  "watch_out": "The free status page uses a 12happy address and branding, and Free has 1 user and 1 API key. Checks faster than every 5 minutes, SMS alerts, webhooks, heartbeat (cron) monitors, SSL expiry alerts and custom-domain status pages need a paid plan.",
+  "pricing_url": "https://www.12hpy.com/pricing",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-10",
+  "deployment_model": "cloud"
+}
