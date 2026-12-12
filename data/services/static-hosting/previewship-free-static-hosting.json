@@ -1,0 +1,13 @@
+{
+  "id": "previewship-free-static-hosting",
+  "name": "PreviewShip Free Static Preview Hosting",
+  "category": "static-hosting",
+  "plan": "ongoing",
+  "free_limit": "1 project, 5 deploys/day, 20 deploys/month, 15 MiB upload limit per deploy, 3 retained versions, and 3-day preview retention (plus separate 24-hour no-signup guest previews at /try).",
+  "watch_out": "Free preview pages expire after 3 days (24 hours for guest previews) and display the PreviewShip watermark; browser-ready static HTML, Markdown, PDF, or pre-built output folders/ZIPs only (no server-side builds or backend execution). Commercial-use terms not explicitly confirmed on pricing page.",
+  "pricing_url": "https://previewship.com/#pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-08"
+}
