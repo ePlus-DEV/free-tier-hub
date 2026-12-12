@@ -1,0 +1,13 @@
+{
+  "id": "antforms-free",
+  "name": "AntForms Free",
+  "category": "forms-surveys",
+  "plan": "ongoing",
+  "free_limit": "Unlimited forms and responses, analytics, branching logic, AI field suggestions, embeds, native integrations and webhooks with retries.",
+  "watch_out": "AntForms branding remains; custom domains, branding removal, advanced analytics and partial submissions require Pro. No per-response charges; commercial-use permission not explicitly confirmed.",
+  "pricing_url": "https://antforms.com/pricing/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-12",
+  "deployment_model": "cloud"
+}
