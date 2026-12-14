@@ -14374,6 +14374,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "hookman-free",
+    "name": "Hookman Free",
+    "category": "webhooks-events",
+    "plan": "ongoing",
+    "free_limit": "1,000 webhooks/month, 1 project, 3 deployments per project, 7-day logs, routing and replay, 1 team member.",
+    "watch_out": "Free plan has no failure retries or overage option; paid Pro starts at £12/month. Exact quota exhaustion behavior and commercial-use permission are not confirmed.",
+    "pricing_url": "https://hookman.dev/pricing/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-13",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "hookradar-self-hosted",
     "name": "HookRadar Self-Hosted Webhook Tester",
     "category": "testing-qa",
