@@ -1,0 +1,13 @@
+{
+  "id": "filetolink-free",
+  "name": "FileToLink Free",
+  "category": "storage",
+  "plan": "ongoing",
+  "free_limit": "10 MB of storage with files up to 10 MB on a free account; without an account, files up to 10 MB",
+  "watch_out": "Links made without an account are deleted after 24 hours. Free pages show a FileToLink badge; password protection, view tracking and larger files need a paid plan.",
+  "pricing_url": "https://filetolink.app/pricing",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "last_checked": "2026-12-13",
+  "deployment_model": "cloud"
+}
