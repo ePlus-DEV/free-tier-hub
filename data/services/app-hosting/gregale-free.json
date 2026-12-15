@@ -1,0 +1,13 @@
+{
+  "id": "gregale-free",
+  "name": "Gregale Free",
+  "category": "app-hosting",
+  "plan": "ongoing",
+  "free_limit": "$0/month for one deployed app, one concurrent instance, 256 MB RAM, 20 GB-RAM-hours of compute and 10 GiB app egress per month.",
+  "watch_out": "Compute and app egress stop at the included limits; no paid overage on Free. Apps pause when idle, with a 1-minute idle timeout and 30-second request limit. Managed PostgreSQL requires Hobby or higher. Free has no SLA; check commercial-use terms.",
+  "pricing_url": "https://gregale.dev/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-15"
+}
