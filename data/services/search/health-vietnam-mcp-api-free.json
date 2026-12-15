@@ -1,0 +1,13 @@
+{
+  "id": "health-vietnam-mcp-api-free",
+  "name": "Health Vietnam Medical API & Remote MCP Free",
+  "category": "search",
+  "plan": "ongoing",
+  "free_limit": "Free keyless public access to the Streamable HTTP Remote MCP server (5 read-only medical and clinical calculator tools covering 37 calculators) and OpenAPI 3.1 REST JSON endpoints (/api/search.json, /api/graph.json, /api/tools/calculate, /ask), plus CC BY 4.0 directory and 5 SKILL.md agent skills.",
+  "watch_out": "Public read-only endpoints are rate-limited for fair use. Informational and educational medical reference only, not for clinical diagnosis or emergency care. Directory and OpenAPI definitions use CC BY 4.0 (attribution required); site medical terms apply.",
+  "pricing_url": "https://healthvietnam.com/en/ai-agent",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-15",
+  "deployment_model": "cloud"
+}
