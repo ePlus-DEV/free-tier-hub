@@ -1,0 +1,13 @@
+{
+  "id": "uptimekit-self-hosted",
+  "name": "UptimeKit Self-Hosted",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed distributed HTTP/TCP uptime monitoring, customizable status pages, incident management, team organizations and response-time analytics. No software subscription or published monitor quota; run your own workers and application replicas.",
+  "watch_out": "Requires self-operated Docker infrastructure and PostgreSQL; ClickHouse is optional. Hosting, storage, network traffic and maintenance may incur costs. No free managed hosting is included; assess production readiness independently.",
+  "pricing_url": "https://github.com/uptimekit/uptimekit",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-16",
+  "deployment_model": "self-hosted"
+}
