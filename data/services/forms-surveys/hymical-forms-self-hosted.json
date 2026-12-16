@@ -1,0 +1,13 @@
+{
+  "id": "hymical-forms-self-hosted",
+  "name": "Hymical Forms Self-Hosted",
+  "category": "forms-surveys",
+  "plan": "ongoing",
+  "free_limit": "Apache-2.0 licensed self-hosted form ingestion API with PostgreSQL-backed durable webhook delivery, signed payloads, retries and JSON/CSV export; no vendor software subscription or expiry.",
+  "watch_out": "Bring your own Python runtime, PostgreSQL, API and worker hosting. Infrastructure may cost extra. Early development; no dashboard or CAPTCHA, partial SSRF protection, at-least-once delivery and operator-run retention. No hosted allowance included.",
+  "pricing_url": "https://github.com/hymical/forms",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-16",
+  "deployment_model": "self-hosted"
+}
