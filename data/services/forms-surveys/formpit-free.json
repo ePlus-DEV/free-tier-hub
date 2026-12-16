@@ -1,0 +1,13 @@
+{
+  "id": "formpit-free",
+  "name": "Formpit Free",
+  "category": "forms-surveys",
+  "plan": "ongoing",
+  "free_limit": "500 emailed submissions per month, unlimited forms and domains, unlimited stored submissions until deleted, and one notification recipient per form.",
+  "watch_out": "Notifications pause above the monthly quota until reset or upgrade; submissions remain stored. Email verification required. One login, 30 inbox replies per day, no file uploads; integrations and autoresponders require paid plans. Free is marketed for personal sites and side projects; commercial permission is not explicit.",
+  "pricing_url": "https://formpit.com/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-16",
+  "deployment_model": "cloud"
+}
