@@ -1,0 +1,13 @@
+{
+  "id": "maxgrowth-ai-crawler-checker",
+  "name": "MaxGrowth AI Crawler Checker & Visibility Test",
+  "category": "search",
+  "plan": "ongoing",
+  "free_limit": "Unlimited keyless browser checks for robots.txt and llms.txt rules across 22 AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended) plus free MIT Python 3 CLI (ai-crawler-robots-audit) and 6-engine AI brand visibility diagnostic.",
+  "watch_out": "Browser diagnostics run per-domain without signup; bulk automated scanning should use the MIT-licensed open-source CLI against domains you own or are authorized to inspect.",
+  "pricing_url": "https://maxgrowth.ai/en/research/ai-crawler-checker.html",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-16",
+  "deployment_model": "cloud"
+}
