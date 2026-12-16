@@ -1,0 +1,13 @@
+{
+  "id": "formweh-self-hosted",
+  "name": "Formweh Self-Hosted",
+  "category": "forms-surveys",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed form, survey and waitlist builder with submission inbox, CSV export, read API and referral waitlists; no software subscription or license expiry. Deploy in your own Cloudflare Workers and D1 account.",
+  "watch_out": "Cloudflare infrastructure quotas and billing apply separately; no provider-managed hosting included. Email autoresponders require Workers Paid ($5/month) and a sending domain according to the project README. Optional integrations may incur costs. Cloudflare account payment-card requirements are not independently verified.",
+  "pricing_url": "https://github.com/duskresearch/formweh",
+  "credit_card": "check",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-16",
+  "deployment_model": "self-hosted"
+}
