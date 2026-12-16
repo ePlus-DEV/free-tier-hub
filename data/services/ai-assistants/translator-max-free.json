@@ -1,0 +1,13 @@
+{
+  "id": "translator-max-free",
+  "name": "Translator Max Free",
+  "category": "ai-assistants",
+  "plan": "ongoing",
+  "free_limit": "Free hosted AI text translation across 60+ languages with automatic source-language detection and access to community translation tools; input limits vary by translator.",
+  "watch_out": "Free access is ad-supported and uses the standard processing queue; Pro is a separate paid subscription with ad-free and priority processing. Exact hourly and monthly quotas and commercial-use terms are not independently confirmed.",
+  "pricing_url": "https://www.translatormax.com/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-15",
+  "deployment_model": "cloud"
+}
