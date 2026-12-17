@@ -1,0 +1,13 @@
+{
+  "id": "betterlytics-self-hosted",
+  "name": "Betterlytics (Self-hosted)",
+  "category": "analytics",
+  "plan": "ongoing",
+  "free_limit": "Self-hosted AGPL-3.0 analytics software with traffic analytics, session replay, error tracking and uptime monitoring; no vendor-metered quota.",
+  "watch_out": "Docker installation and own infrastructure required; infrastructure and maintenance costs are separate. AGPL-3.0 obligations apply; managed cloud plans are separate.",
+  "pricing_url": "https://github.com/betterlytics/betterlytics",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-17",
+  "deployment_model": "self-hosted"
+}
