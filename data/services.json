@@ -17213,6 +17213,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "shlink-self-hosted",
+    "name": "Shlink Self-hosted",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed URL shortening software with custom domains, short links, REST API, CLI and visit analytics; no provider-hosted quota.",
+    "watch_out": "Self-managed server or container and supported database required; infrastructure and domains are not included. Optional geolocation services may have separate terms.",
+    "pricing_url": "https://getshlink.org/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-17",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "shoutrrr-local-notification-cli",
     "name": "Shoutrrr Local Notification CLI",
     "category": "email-notifications",
