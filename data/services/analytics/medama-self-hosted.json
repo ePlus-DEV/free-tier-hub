@@ -1,0 +1,13 @@
+{
+  "id": "medama-self-hosted",
+  "name": "Medama Analytics (Self-hosted)",
+  "category": "analytics",
+  "plan": "ongoing",
+  "free_limit": "Self-hosted website analytics software with real-time analytics and a lightweight cookie-free tracker; no provider-metered allowance.",
+  "watch_out": "Supply and maintain your own infrastructure; hosting costs are separate. Core and dashboard use Apache-2.0; tracker uses MIT. No managed hosting included.",
+  "pricing_url": "https://github.com/medama-io/medama",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-17",
+  "deployment_model": "self-hosted"
+}
