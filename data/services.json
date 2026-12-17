@@ -13891,6 +13891,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "formweh-self-hosted",
+    "name": "Formweh Self-Hosted",
+    "category": "forms-surveys",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed form, survey and waitlist builder with submission inbox, CSV export, read API and referral waitlists; no software subscription or license expiry. Deploy in your own Cloudflare Workers and D1 account.",
+    "watch_out": "Cloudflare infrastructure quotas and billing apply separately; no provider-managed hosting included. Email autoresponders require Workers Paid ($5/month) and a sending domain according to the project README. Optional integrations may incur costs. Cloudflare account payment-card requirements are not independently verified.",
+    "pricing_url": "https://github.com/duskresearch/formweh",
+    "credit_card": "check",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-16",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "formzero-cloudflare-self-hosted",
     "name": "FormZero Cloudflare Self-Hosted Form Backend",
     "category": "forms-surveys",
@@ -15542,6 +15555,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-12-04",
     "deployment_model": "self-hosted"
+  },
+  {
+    "id": "maxgrowth-ai-crawler-checker",
+    "name": "MaxGrowth AI Crawler Checker & Visibility Test",
+    "category": "search",
+    "plan": "ongoing",
+    "free_limit": "Unlimited keyless browser checks for robots.txt rules across 22 AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended) plus /llms.txt availability checks, an MIT Python 3 CLI (ai-crawler-robots-audit), and a free six-engine AI visibility test (2 runs per network per day, subject to a site-wide daily limit).",
+    "watch_out": "Crawler checker has no daily limit or sign-up; the companion six-engine visibility test is capped at 2 runs per network per day plus a site-wide daily limit. Use the MIT CLI for bulk checks on domains you own or are authorized to inspect.",
+    "pricing_url": "https://maxgrowth.ai/en/research/ai-crawler-checker.html",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-16",
+    "deployment_model": "cloud"
   },
   {
     "id": "medusa-self-hosted",
