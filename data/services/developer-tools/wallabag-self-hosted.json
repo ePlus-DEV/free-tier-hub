@@ -1,0 +1,13 @@
+{
+  "id": "wallabag-self-hosted",
+  "name": "wallabag Self-hosted",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed self-hosted web application for saving web pages and extracting their content for later reading; no provider-metered allowance for the self-hosted edition.",
+  "watch_out": "Requires your own server, supported PHP environment and database; storage and infrastructure costs are your responsibility. Hosted wallabag.it is a separate offer.",
+  "pricing_url": "https://github.com/wallabag/wallabag",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-17",
+  "deployment_model": "self-hosted"
+}
