@@ -1,0 +1,13 @@
+{
+  "id": "oha-local-load-testing",
+  "name": "oha Local Load Testing",
+  "category": "testing-qa",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed local HTTP load testing CLI with real-time terminal metrics and JSON/CSV reports; no provider-imposed request quota.",
+  "watch_out": "Runs on your own machine; compute and network costs are separate. Test only authorized targets. HTTP/3 support is experimental.",
+  "pricing_url": "https://github.com/hatoo/oha",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-18",
+  "deployment_model": "local"
+}
