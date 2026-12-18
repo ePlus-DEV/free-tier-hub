@@ -1,0 +1,13 @@
+{
+  "id": "magic-hour-free",
+  "name": "Magic Hour Free Account",
+  "category": "ai-ml",
+  "plan": "limited-duration",
+  "free_limit": "300 free signup credits plus up to 7 lifetime daily claims of 100 credits (1,000 total free account credits) for AI video, image, and audio generation in the web app and API; unused credits never expire.",
+  "watch_out": "Free account credits are capped after the 300 signup credits and 7 daily claims rather than renewing monthly. Free exports are for personal, non-commercial use only and may carry watermarks; watermark-free exports and commercial use require a paid subscription or credit pack. API access shares the account credit balance and endpoint availability varies by model.",
+  "pricing_url": "https://magichour.ai/pricing",
+  "credit_card": "no",
+  "commercial_use": "no",
+  "last_checked": "2026-12-17",
+  "deployment_model": "cloud"
+}
