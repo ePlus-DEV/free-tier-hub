@@ -1,0 +1,13 @@
+{
+  "id": "wrk2-local-load-testing",
+  "name": "wrk2 Local Load Testing",
+  "category": "testing-qa",
+  "plan": "ongoing",
+  "free_limit": "Open-source HTTP benchmarking CLI with constant-throughput load generation and latency histograms; no provider-imposed usage quota.",
+  "watch_out": "Experimental software; runs on your own machine, with compute and network costs borne by you. Short runs may not produce useful measurements; test only authorized targets. Apache-2.0 and bundled dependency notices apply.",
+  "pricing_url": "https://github.com/giltene/wrk2",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-18",
+  "deployment_model": "local"
+}
