@@ -18045,6 +18045,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "vegeta-open-source-load-testing",
+    "name": "Vegeta Open-Source Load Testing",
+    "category": "testing-qa",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed HTTP load testing CLI and Go library with configurable request rates, duration and latency reports; no vendor-imposed usage quota.",
+    "watch_out": "Runs on your own machine or infrastructure; compute, network and target-service charges are not included. Test only authorized endpoints; throughput depends on available resources.",
+    "pricing_url": "https://github.com/tsenart/vegeta",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-18",
+    "deployment_model": "local"
+  },
+  {
     "id": "vegha-local-api-client",
     "name": "Vegha Local API Testing Client",
     "category": "testing-qa",
