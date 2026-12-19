@@ -12575,6 +12575,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "bombardier-local-load-testing",
+    "name": "Bombardier Local Load Testing",
+    "category": "testing-qa",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed local HTTP(S) benchmarking CLI with configurable concurrency, request counts or duration, throughput and latency statistics; no vendor-imposed usage quota.",
+    "watch_out": "Runs on your own machine; compute, network and target-service costs are separate. Test only authorized targets. The fasthttp client has a known Host header limitation; use the net/http client when needed.",
+    "pricing_url": "https://github.com/codesenberg/bombardier",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-19",
+    "deployment_model": "local"
+  },
+  {
     "id": "bot-relay-mcp-local",
     "name": "bot-relay-mcp Local Agent Coordination",
     "category": "ai-assistants",
