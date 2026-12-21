@@ -1,0 +1,13 @@
+{
+  "id": "a7s-analytics-free",
+  "name": "A7s Analytics (A7s.ai) Free",
+  "category": "analytics",
+  "plan": "ongoing",
+  "free_limit": "Ongoing $0 Free plan for up to 5 sites and 1 seat: 100,000 human page views/month (UTC) with a lightweight (<2 KB gzipped) tracker, cookieless option, unbilled AI crawler/bot visits and custom events (1,000,000/month fair-use cap each), 100 MCP & HTTP Stats API queries/month (1 active API key), 1 funnel/site, 3 read-only share links, 30-day raw event retention (permanent daily totals), and 30-day Google Search Console sync (5,000 rows/day).",
+  "watch_out": "One Free workspace per account; no credit card or time limit. Exceeding 100,000 human page views/month triggers email alerts and a 7-day grace period with no overage fees before new collection pauses until next UTC month or upgrade (existing stats stay readable). Free omits payment revenue connectors (Stripe, Creem, Waffo, Dodo Payments), Cloudflare archiving, and badge-free share links. Commercial sites are allowed, but reselling or white-labeling requires written permission; no PII may be sent.",
+  "pricing_url": "https://a7s.ai/docs/plans-and-limits",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-18",
+  "deployment_model": "cloud"
+}
