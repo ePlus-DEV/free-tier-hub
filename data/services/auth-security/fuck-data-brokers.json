@@ -1,0 +1,13 @@
+{
+  "id": "fuck-data-brokers",
+  "name": "f*ck data brokers (Local CLI)",
+  "category": "auth-security",
+  "plan": "ongoing",
+  "free_limit": "MIT-licensed local Python CLI and stdio MCP server with no project account, subscription, or vendor software quota; generates, prepares or sends, and tracks data-broker deletion and opt-out requests across supported jurisdictions.",
+  "watch_out": "Users provide Python, a mailbox and local compute, and remain responsible for reviewing requests, sending or verification steps, legal applicability and follow-up. Broker coverage and request channels vary. The same site promotes a separate paid Agent Garrett service; this entry covers only the local open-source tool.",
+  "pricing_url": "https://databrokers.dev/",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-21",
+  "deployment_model": "local"
+}
