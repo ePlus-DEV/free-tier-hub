@@ -1,0 +1,13 @@
+{
+  "id": "pc-place-free",
+  "name": "PC Place Free",
+  "category": "cloud-vps",
+  "plan": "ongoing",
+  "free_limit": "One provider-hosted Linux VM with 1 GB RAM, 10 GB disk and 100 running hours per UTC calendar month; SSH, browser desktop and API access. Sleeping time is not counted.",
+  "watch_out": "One per person; personal GitHub account age at least 30 days; limited capacity/waitlist and paid users have priority. Sleeps after 15 idle minutes or when monthly hours run out; unused hours expire. CPU/network capped; outbound port 25 blocked; 30 days without running deletes the PC and data. Adding a card converts it to paid usage (1 GB plan up to $2/month). Free terms may change.",
+  "pricing_url": "https://pc.place/free",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-21"
+}
