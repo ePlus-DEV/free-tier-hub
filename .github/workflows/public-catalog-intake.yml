@@ -1,0 +1,45 @@
+name: Public catalog suggestion intake
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Open public [Catalog] Issue number'
+        required: true
+        type: string
+  schedule:
+    - cron: '37 * * * *'
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+# Share the trusted queue's delivery lock and three-PR capacity.
+concurrency:
+  group: catalog-candidate-delivery
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    if: github.event_name != 'issues' || (github.event.issue.state == 'open' && startsWith(github.event.issue.title, '[Catalog] '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.EPLUS_BOT_TOKEN }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          package-manager-cache: false
+      - name: Prepare public suggestion Draft PR
+        env:
+          GH_TOKEN: ${{ secrets.EPLUS_BOT_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number || '' }}
+        run: node scripts/deliver-public-catalog.mjs

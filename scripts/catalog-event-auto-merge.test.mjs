@@ -45,3 +45,10 @@ test('scheduled reconciliation scans only trusted same-repository PRs', () => {
     ...pr, base: { ref: 'develop' },
   }, repo), false);
 });
+
+test('public suggestion drafts are not eligible even for a trusted author', () => {
+  const repo = 'ePlus-DEV/free-tier-hub';
+  const pr = {state:'open', user:{login:'hoangsvit'}, base:{ref:'main'}, head:{ref:'catalog/add-public-issue-2653',repo:{full_name:repo}}};
+  assert.equal(eligiblePRForEvaluation(pr, repo), false);
+  assert.equal(eligiblePRForEvaluation({...pr, head:{...pr.head,ref:'catalog/add-foo'}, body:'Public catalog suggestion from issue #2653.'}, repo), false);
+});
