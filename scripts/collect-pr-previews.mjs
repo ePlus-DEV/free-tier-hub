@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {isPublicCatalogPR} from './catalog-pr-coverage.mjs';
 import {prepare} from './prepare-preview.mjs';
 export function safePreviewPath(name) {
   return typeof name === 'string' && name.length > 0 && !name.startsWith('/') &&
@@ -16,6 +17,9 @@ export function validatePreview(root) {
     else if (!entry.isFile()) throw Error('Unsupported preview file');
   }
   return true;
+}
+export function eligibleLivePreview(pr, repo) {
+  return pr.state === 'open' && pr.head?.repo?.full_name === repo && !isPublicCatalogPR(pr);
 }
 export function matchesPreview(meta, pr) {
   return pr.state === 'open' && meta.pr_number === pr.number && meta.head_sha === pr.head.sha;
@@ -34,7 +38,7 @@ function collect(output) {
   const prs = JSON.parse(execFileSync('gh',['api','--paginate','--slurp','repos/'+repo+'/pulls?state=open&per_page=100'],{encoding:'utf8'})).flat();
   fs.rmSync(path.join(output,'pr-preview'),{recursive:true,force:true});
   for (const pr of prs) {
-    if (pr.head.repo?.full_name !== repo) continue;
+    if (!eligibleLivePreview(pr, repo)) continue;
     const branch = 'pr-preview-'+pr.number;
     try {
       // Preview snapshots have independent histories; refresh only their local tracking ref.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {safePreviewPath,validatePreview,matchesPreview,finalizePreview} from './collect-pr-previews.mjs';
+import {safePreviewPath,validatePreview,matchesPreview,eligibleLivePreview,finalizePreview} from './collect-pr-previews.mjs';
 test('preview rejects traversal and symlinks and requires a current open PR head',()=>{
   for(const name of ['/index.html','../secret','a/../../secret','.git/config','a\\b']) assert.equal(safePreviewPath(name),false);
   assert.equal(safePreviewPath('service/vercel/index.html'),true);
@@ -42,4 +42,24 @@ test('collector repairs navigation from older preview snapshots before deploymen
     assert.equal(finalizePreview(dir), 1);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'search/cards/search.json'), 'utf8')),lazy);
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('public intake drafts and legacy public snapshots are ineligible for live Pages', () => {
+  const repo = 'ePlus-DEV/free-tier-hub';
+  const head = {repo:{full_name:repo}, ref:'catalog/add-public-issue-42', sha:'current'};
+  const pr = {state:'open', number:42, head, draft:true};
+  const publicPR = {...pr, draft:false, head:{...head, ref:'catalog/public-issue-42'}};
+  const legacy = {...pr, body:'Public catalog suggestion from issue #42.\n\nCloses #42'};
+  assert.equal(eligibleLivePreview(pr, repo), true, 'trusted slug is not a public delivery');
+  assert.equal(eligibleLivePreview(publicPR, repo), false);
+  assert.equal(eligibleLivePreview(legacy, repo), false);
+  assert.equal(eligibleLivePreview({...pr, head:{...head, repo:{full_name:'other/fork'}}}, repo), false);
+  assert.equal(matchesPreview({pr_number:42,head_sha:'current'},publicPR), true,
+    'snapshot freshness alone does not grant publish permission');
+
+  const collector = fs.readFileSync(new URL('./collect-pr-previews.mjs', import.meta.url), 'utf8');
+  const publisher = fs.readFileSync(new URL('../.github/workflows/publish-pr-preview.yml', import.meta.url), 'utf8');
+  assert.ok(collector.indexOf('if (!eligibleLivePreview(pr, repo)) continue;') < collector.indexOf("git('fetch'"));
+  assert.match(publisher, /prs\.find\(p => .*eligibleLivePreview\(p,/);
+  assert.match(publisher, /if: steps\.pr\.outputs\.number != ''\s+uses: actions\/download-artifact/);
 });
