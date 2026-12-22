@@ -56,7 +56,7 @@ jobs:
           import { validateCandidate } from './scripts/catalog.mjs';
           import { renderCandidateIssue, parseCandidateIssue } from './scripts/catalog-issue-format.mjs';
           import { resolveCandidateDeployment } from './scripts/candidate-deployment.mjs';
-          import { proposedServiceIds } from './scripts/catalog-pr-coverage.mjs';
+          import { isCatalogDeliveryPR, proposedServiceIds } from './scripts/catalog-pr-coverage.mjs';
           import { candidateCollisions, dedupMessage } from './scripts/catalog-dedup.mjs';
 
           const repo = process.env.GITHUB_REPOSITORY;
@@ -88,7 +88,7 @@ jobs:
           const proposedIds = proposedServiceIds(openPRs, pr =>
             api('pulls/' + pr.number + '/files?per_page=100',
               'map({filename, previous_filename})'));
-          const openCatalog = openPRs.filter(pr => pr.head?.ref?.startsWith('catalog/add-'));
+          const openCatalog = openPRs.filter(isCatalogDeliveryPR);
           if (openCatalog.length >= 3) {
             console.log(openCatalog.length + ' catalog PRs already open; keep backlog queued.');
             process.exit(0);

@@ -32,15 +32,17 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
-      - name: Verify current same-repository PR
+      - name: Verify PR eligibility for public preview
         id: pr
         uses: actions/github-script@v8
         with:
           script: |
+            const {pathToFileURL} = require('node:url');
+            const {eligibleLivePreview} = await import(pathToFileURL(process.cwd()+'/scripts/collect-pr-previews.mjs').href);
             const run = context.payload.workflow_run;
             const prs = await github.paginate(github.rest.pulls.list, {...context.repo, state:'open', per_page:100});
-            const pr = prs.find(p => p.head.sha === run.head_sha && p.head.repo?.full_name === context.payload.repository.full_name);
-            if (!pr) {core.info('No current same-repository PR for this build.');return;}
+            const pr = prs.find(p => p.head.sha === run.head_sha && eligibleLivePreview(p, context.payload.repository.full_name));
+            if (!pr) {core.info('No eligible PR for a public preview of this build.');return;}
             core.setOutput('number',pr.number);
             core.setOutput('sha',pr.head.sha);
       - name: Download static preview artifact
@@ -115,7 +117,9 @@ jobs:
           script: |
             const number = Number(process.env.PR_NUMBER);
             const {data:pr} = await github.rest.pulls.get({...context.repo,pull_number:number});
-            if (pr.state !== 'open' || pr.head.sha !== process.env.HEAD_SHA) return;
+            const {pathToFileURL} = require('node:url');
+            const {eligibleLivePreview} = await import(pathToFileURL(process.cwd()+'/scripts/collect-pr-previews.mjs').href);
+            if (!eligibleLivePreview(pr, context.payload.repository.full_name) || pr.head.sha !== process.env.HEAD_SHA) return;
             const url = 'https://free-tier.eplus.dev/pr-preview/pr-'+number+'/';
             // Pages deployment may finish before the public CDN serves the new files.
             let verified = false;

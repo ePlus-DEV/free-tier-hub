@@ -8,6 +8,7 @@ import { validateCandidate } from './catalog.mjs';
 import { parseCandidateIssue } from './catalog-issue-format.mjs';
 import { resolveCandidateDeployment } from './candidate-deployment.mjs';
 import { candidateCollisions, dedupMessage } from './catalog-dedup.mjs';
+import { isPublicCatalogPR } from './catalog-pr-coverage.mjs';
 import { loadServices } from './catalog-source.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY;
@@ -41,8 +42,7 @@ export function trustedIssue(issue, id) {
 export function eligiblePRForEvaluation(pr, fullName, headSha = null, linkedNumbers = []) {
   return pr.state === 'open' && pr.base?.ref === 'main' &&
     pr.head?.repo?.full_name === fullName &&
-    !pr.head?.ref?.startsWith('catalog/add-public-issue-') &&
-    !String(pr.body || '').startsWith('Public catalog suggestion from issue #') &&
+    !isPublicCatalogPR(pr) &&
     ['hoangsvit', 'eplus-bot'].includes(pr.user?.login) &&
     (!headSha || pr.head.sha === headSha) &&
     (!linkedNumbers.length || linkedNumbers.includes(pr.number));

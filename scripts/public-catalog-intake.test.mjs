@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { isCatalogDeliveryPR, publicCatalogBranch } from './catalog-pr-coverage.mjs';
+import { existingPublicDelivery, reconcilePublicStatus, unchanged } from './deliver-public-catalog.mjs';
 import { pendingDuplicateOutcome, publicCandidate } from './public-catalog-intake.mjs';
 
 const today = '2026-12-21';
@@ -118,4 +120,39 @@ test('unavailable file reads or listings defer instead of approving unchecked du
   assert.equal(pendingDuplicateOutcome(candidate, openPRs, noList, noRead, () => {}), 'pending-unavailable');
   assert.equal(pendingDuplicateOutcome(candidate, openPRs, noList,
     () => JSON.stringify({id: 'other', name: candidate.name, pricing_url: 'https://other.example/free'}), () => {}), 'duplicate');
+});
+
+test('separate public and trusted branches both count against the shared delivery limit', () => {
+  const repo = 'ePlus-DEV/free-tier-hub';
+  const base = {head:{repo:{full_name:repo}},user:{login:'eplus-bot'}};
+  const trusted = {...base,head:{...base.head,ref:'catalog/add-public-issue-42'}};
+  const publicPR = {...base,head:{...base.head,ref:publicCatalogBranch(42)}};
+  assert.notEqual(publicPR.head.ref, trusted.head.ref);
+  assert.equal(existingPublicDelivery([trusted], repo, 42), undefined);
+  assert.equal(existingPublicDelivery([trusted, publicPR], repo, 42), publicPR);
+  assert.deepEqual([trusted, publicPR, {head:{ref:'fix/ui'}}].filter(isCatalogDeliveryPR), [trusted, publicPR]);
+});
+
+test('an edited or closed issue is deferred, while stale main invalidates the whole batch', () => {
+  const snapshot = issue();
+  const reader = (live, sha = 'snapshot') => endpoint => endpoint.startsWith('git/')
+    ? {object:{sha}} : live;
+  assert.equal(unchanged(snapshot, 'snapshot', reader(snapshot)), true);
+  assert.equal(unchanged(snapshot, 'snapshot', reader({...snapshot, body: 'edited'})), false);
+  assert.equal(unchanged(snapshot, 'snapshot', reader({...snapshot, state: 'closed'})), false);
+  assert.throws(() => unchanged(snapshot, 'snapshot', reader(snapshot, 'new-main')), /Main changed/);
+});
+
+test('draft status write can fail and be retried without creating another draft', () => {
+  const repo = 'ePlus-DEV/free-tier-hub';
+  const existing = {head:{ref:publicCatalogBranch(42),repo:{full_name:repo}},
+    user:{login:'eplus-bot'},html_url:'https://github.com/ePlus-DEV/free-tier-hub/pull/100'};
+  const warnings = [];
+  reconcilePublicStatus(42, existing.html_url, () => { throw Error('unavailable'); }, warning => warnings.push(warning));
+  assert.match(warnings[0], /#42.*retry/);
+  const found = existingPublicDelivery([existing], repo, 42);
+  const writes = [];
+  reconcilePublicStatus(42, found.html_url, (n, message) => writes.push({n, message}));
+  assert.equal(writes[0].n, 42);
+  assert.ok(writes[0].message.includes(existing.html_url));
 });

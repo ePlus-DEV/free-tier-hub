@@ -1,6 +1,8 @@
 // Run only on trusted main. Public issue content is data, never shell code.
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
+import { isCatalogDeliveryPR, publicCatalogBranch, publicCatalogPRBodyPrefix } from './catalog-pr-coverage.mjs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadServices, serviceFile, writeService } from './catalog-source.mjs';
 import { validateData } from './catalog.mjs';
 import { candidateCollisions } from './catalog-dedup.mjs';
@@ -16,7 +18,6 @@ const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const api = endpoint => JSON.parse(gh(['api', 'repos/' + repo + '/' + endpoint]));
 const paged = endpoint => JSON.parse(gh(['api', '--paginate', '--slurp',
   'repos/' + repo + '/' + endpoint])).flat();
-const branchFor = n => 'catalog/add-public-issue-' + n;
 const status = (n, message) => {
   const body = marker + '\n' + message;
   const comment = paged('issues/' + n + '/comments?per_page=100')
@@ -37,9 +38,18 @@ const messages = {
   branch: 'A delivery branch already exists with different content or history. Maintainer review is required; no branch was overwritten.',
 };
 
-function linkedPR(prs, n) {
-  const link = new RegExp('(?:^|\\n)(?:Closes|Fixes|Resolves) #' + n + '(?:\\s|$)', 'i');
-  return prs.find(pr => pr.head?.ref === branchFor(n) || link.test(pr.body || ''));
+export function existingPublicDelivery(prs, repo, n) {
+  return prs.find(pr => pr.head?.repo?.full_name === repo && pr.user?.login === 'eplus-bot' &&
+    (pr.head.ref === publicCatalogBranch(n) ||
+      String(pr.body || '').startsWith(publicCatalogPRBodyPrefix + n + '.')));
+}
+export function reconcilePublicStatus(n, url, writeStatus = status, warn = console.warn) {
+  try {
+    writeStatus(n, 'Draft PR created: ' + url + '. Thanks for contributing! This issue stays open until the PR merges.');
+  } catch {
+    // The PR is durable even when a comment write fails. Retry next scan.
+    warn('Could not update status for public issue #' + n + '; will retry.');
+  }
 }
 function parse(issue) {
   try { return publicCandidate(issue); } catch { return { outcome: 'invalid' }; }
@@ -47,10 +57,13 @@ function parse(issue) {
 function same(a, b) {
   return JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 }
-function unchanged(issue, checkedMain) {
-  const live = api('issues/' + issue.number);
-  return isPublicSuggestion(live) && live.title === issue.title && live.body === issue.body &&
-    api('git/ref/heads/main').object.sha === checkedMain;
+export function unchanged(issue, checkedMain, read = api) {
+  if (read('git/ref/heads/main').object.sha !== checkedMain)
+    throw Error('Main changed; retry with a fresh catalog snapshot');
+  const live = read('issues/' + issue.number);
+  if (isPublicSuggestion(live) && live.title === issue.title && live.body === issue.body) return true;
+  console.log('Public issue #' + issue.number + ' changed; defer this issue.');
+  return false;
 }
 function readPendingText(pr, file) {
   const headRepo = pr.head?.repo?.full_name;
@@ -68,9 +81,15 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
   if (!isPublicSuggestion(issue)) return false;
   const n = issue.number;
   if (!Number.isSafeInteger(n) || n <= 0) throw Error('Invalid issue number');
-  const existing = linkedPR(openPRs, n);
+  const existing = existingPublicDelivery(openPRs, repo, n);
   if (existing) {
-    if (!scheduled) status(n, 'A PR already exists for this issue: #' + existing.number + '. Review it rather than creating another PR.');
+    reconcilePublicStatus(n, existing.html_url);
+    return false;
+  }
+  const link = new RegExp('(?:^|\\n)(?:Closes|Fixes|Resolves) #' + n + '(?:\\s|$)', 'i');
+  const linked = openPRs.find(pr => link.test(pr.body || ''));
+  if (linked) {
+    if (!scheduled) status(n, 'A PR already exists for this issue: #' + linked.number + '. Review it rather than creating another PR.');
     return false;
   }
   const result = parse(issue);
@@ -79,7 +98,7 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
     return false;
   }
   const candidate = result.candidate;
-  const branch = branchFor(n);
+  const branch = publicCatalogBranch(n);
   // Never reopen or replace a deliberately closed historical delivery PR.
   const history = JSON.parse(gh(['pr', 'list', '--repo', repo, '--state', 'all',
     '--head', branch, '--json', 'number,state', '--limit', '1']));
@@ -91,7 +110,7 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
     if (!scheduled) status(n, messages.duplicate);
     return false;
   }
-  if (openPRs.filter(pr => pr.head?.ref?.startsWith('catalog/add-')).length >= 3) {
+  if (openPRs.filter(isCatalogDeliveryPR).length >= 3) {
     if (!scheduled) status(n, messages.capacity);
     return false;
   }
@@ -102,7 +121,7 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
     return false;
   }
   validateData([...catalog, candidate]);
-  if (!unchanged(issue, checkedMain)) throw Error('Issue or main changed; retry with fresh data');
+  if (!unchanged(issue, checkedMain)) return false;
   const shard = serviceFile(candidate);
   // Recover an interrupted push only when the existing branch contains the
   // identical single canonical shard; never force-push or rewrite anything.
@@ -116,36 +135,44 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
       return false;
     }
   } else {
-    writeService(process.cwd(), candidate);
-    // Only the canonical shard is committed. Generated files are ephemeral.
-    git(['config', 'user.name', 'eplus-bot']);
-    git(['config', 'user.email', 'eplus-bot@users.noreply.github.com']);
     git(['switch', '-c', branch]);
-    git(['add', '--', shard]);
-    git(['commit', '-m', 'catalog: propose service from issue #' + n]);
-    execFileSync('npm', ['run', 'catalog:sync'], { stdio: 'inherit' });
-    execFileSync('npm', ['run', 'verify'], { stdio: 'inherit' });
-    git(['show', '--format=', '--check', 'HEAD']);
-    if (!unchanged(issue, checkedMain)) throw Error('Issue or main changed; retry with fresh data');
-    git(['push', 'origin', 'HEAD:refs/heads/' + branch]);
+    try {
+      writeService(process.cwd(), candidate);
+      // Only the canonical shard is committed. Generated files are ephemeral.
+      git(['config', 'user.name', 'eplus-bot']);
+      git(['config', 'user.email', 'eplus-bot@users.noreply.github.com']);
+      git(['add', '--', shard]);
+      git(['commit', '-m', 'catalog: propose service from issue #' + n]);
+      execFileSync('npm', ['run', 'catalog:sync'], { stdio: 'inherit' });
+      execFileSync('npm', ['run', 'verify'], { stdio: 'inherit' });
+      git(['show', '--format=', '--check', 'HEAD']);
+      if (!unchanged(issue, checkedMain)) return false;
+      git(['push', 'origin', 'HEAD:refs/heads/' + branch]);
+    } finally {
+      // Continue on the original snapshot, not the candidate checkout, if deferred.
+      git(['switch', '--discard-changes', '--detach', checkedMain]);
+    }
   }
-  if (!unchanged(issue, checkedMain)) throw Error('Issue or main changed before PR creation');
+  if (!unchanged(issue, checkedMain)) return false;
   const url = gh(['pr', 'create', '--repo', repo, '--draft', '--base', 'main', '--head', branch,
     '--title', 'catalog: review public suggestion #' + n,
-    '--body', 'Public catalog suggestion from issue #' + n + '.\n\nCloses #' + n +
+    '--body', publicCatalogPRBodyPrefix + n + '.\n\nCloses #' + n +
       '\n\nThis Draft PR contains contributor-reported data. Source claims, including the submitted date checked, must be independently verified by a maintainer before publication. CI checks schema and consistency only. This PR is excluded from trusted automatic merge.']);
-  status(n, 'Draft PR created: ' + url + '. Thanks for contributing! This issue stays open until the PR merges.');
+  reconcilePublicStatus(n, url);
   return true;
 }
 
-if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || (number && !/^[1-9]\d*$/.test(number)))
-  throw Error('Invalid trusted workflow context');
-if (gh(['api', 'user', '--jq', '.login']) !== 'eplus-bot') throw Error('EPLUS_BOT_TOKEN must authenticate as eplus-bot');
-const checkedMain = git(['rev-parse', 'HEAD']);
-const catalog = loadServices();
-const openPRs = paged('pulls?state=open&per_page=100');
-const issues = number ? [api('issues/' + number)] : paged('issues?state=open&per_page=100')
-  .filter(isPublicSuggestion).sort((a, b) => a.number - b.number);
-for (const issue of issues) {
-  if (deliver(issue, openPRs, catalog, checkedMain, !number)) break;
+function run() {
+  if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || (number && !/^[1-9]\d*$/.test(number)))
+    throw Error('Invalid trusted workflow context');
+  if (gh(['api', 'user', '--jq', '.login']) !== 'eplus-bot') throw Error('EPLUS_BOT_TOKEN must authenticate as eplus-bot');
+  const checkedMain = git(['rev-parse', 'HEAD']);
+  const catalog = loadServices();
+  const openPRs = paged('pulls?state=open&per_page=100');
+  const issues = number ? [api('issues/' + number)] : paged('issues?state=open&per_page=100')
+    .filter(isPublicSuggestion).sort((a, b) => a.number - b.number);
+  for (const issue of issues) {
+    if (deliver(issue, openPRs, catalog, checkedMain, !number)) break;
+  }
 }
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run();
