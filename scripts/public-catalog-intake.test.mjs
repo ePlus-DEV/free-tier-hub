@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { publicCandidate } from './public-catalog-intake.mjs';
+import { pendingDuplicateOutcome, publicCandidate } from './public-catalog-intake.mjs';
 
 const today = '2026-12-21';
 const fields = {
@@ -66,8 +66,56 @@ test('public intake workflow uses trusted main, shared capacity and Draft-only d
   assert.match(delivery, /length >= 3/);
   assert.match(delivery, /'--draft'/);
   assert.match(delivery, /candidateCollisions/);
-  assert.match(delivery, /proposedServiceIds/);
+  assert.match(delivery, /pendingDuplicateOutcome/);
   assert.doesNotMatch(delivery, /--force|pr', 'merge/);
   for (const label of ['Catalog category','Plan type','Free allowance','Important caveats','Credit card required','Commercial use','Date checked'])
     assert.ok(template.includes('label: ' + label), label);
+});
+
+test('blank or absent deployment does not add a deployment_model key', () => {
+  const label = 'Deployment model of this specific offer';
+  const omitted = Object.fromEntries(Object.entries(fields).filter(([key]) => key !== label));
+  const body = Object.entries(omitted).map(([key,value]) => '### ' + key + '\n\n' + value).join('\n\n');
+  for (const entry of [issue({[label]: '_No response_'}), issue({}, {body})]) {
+    const result = publicCandidate(entry, today);
+    assert.equal(result.outcome, 'candidate');
+    assert.equal(Object.hasOwn(result.candidate, 'deployment_model'), false);
+  }
+});
+
+const openPRs = [{number: 10, state: 'open'}, {number: 11, state: 'open'}];
+const shard = id => ({filename: 'data/services/developer-tools/' + id + '.json', status: 'added'});
+
+test('malformed pending shards retain path IDs without blocking unrelated delivery', () => {
+  const {candidate} = publicCandidate(issue(), today);
+  const warnings = [];
+  const files = pr => pr.number === 10 ? [shard('broken')] : [shard('other')];
+  const read = (pr, file) => pr.number === 10 ? '{' :
+    JSON.stringify({id: 'other', name: 'Unrelated', pricing_url: 'https://other.example/free'});
+  assert.equal(pendingDuplicateOutcome(candidate, openPRs, files, read, warning => warnings.push(warning)), 'clear');
+  assert.match(warnings[0], /malformed.*#10/);
+  assert.equal(pendingDuplicateOutcome({...candidate, id: 'broken'}, openPRs, files, read), 'duplicate');
+  for (const identity of [{name: candidate.name}, {pricing_url: candidate.pricing_url}]) {
+    assert.equal(pendingDuplicateOutcome(candidate, openPRs, files, pr => pr.number === 10 ? '{' :
+      JSON.stringify({id: 'other', name: 'Unrelated', pricing_url: 'https://other.example/free', ...identity}), () => {}), 'duplicate');
+  }
+});
+
+test('unavailable file reads or listings defer instead of approving unchecked duplicates', () => {
+  const {candidate} = publicCandidate(issue(), today);
+  const files = pr => [shard('service-' + pr.number)];
+  const noRead = (pr, file) => {
+    if (pr.number === 10) throw Error('Unavailable');
+    return JSON.stringify({id: 'other', name: 'Unrelated', pricing_url: 'https://other.example/free'});
+  };
+  const warnings = [];
+  assert.equal(pendingDuplicateOutcome(candidate, openPRs, files, noRead, warning => warnings.push(warning)), 'pending-unavailable');
+  assert.match(warnings[0], /Cannot read.*#10/);
+  const noList = pr => {
+    if (pr.number === 10) throw Error('Unavailable');
+    return files(pr);
+  };
+  assert.equal(pendingDuplicateOutcome(candidate, openPRs, noList, noRead, () => {}), 'pending-unavailable');
+  assert.equal(pendingDuplicateOutcome(candidate, openPRs, noList,
+    () => JSON.stringify({id: 'other', name: candidate.name, pricing_url: 'https://other.example/free'}), () => {}), 'duplicate');
 });
