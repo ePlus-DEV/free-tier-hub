@@ -1,0 +1,13 @@
+{
+  "id": "humanless-free",
+  "name": "Humanless Free",
+  "category": "testing-qa",
+  "plan": "ongoing",
+  "free_limit": "25 email or TOTP identities per month for testing sign-in flows, with up to 2 active at once and 3 TOTP authenticators in total. Incoming email is included.",
+  "watch_out": "Requires a verified email through Google or GitHub sign-in. SMS numbers are separate. Additional identities cost $0.06 each from prepaid credits with a $10 minimum top-up. Check commercial-use terms with the provider.",
+  "pricing_url": "https://usehumanless.com/pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-22",
+  "deployment_model": "cloud"
+}
