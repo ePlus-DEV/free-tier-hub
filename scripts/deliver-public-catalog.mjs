@@ -4,8 +4,7 @@ import fs from 'node:fs';
 import { loadServices, serviceFile, writeService } from './catalog-source.mjs';
 import { validateData } from './catalog.mjs';
 import { candidateCollisions } from './catalog-dedup.mjs';
-import { proposedServiceIds, serviceIdFromChangedPath } from './catalog-pr-coverage.mjs';
-import { isPublicSuggestion, publicCandidate } from './public-catalog-intake.mjs';
+import { isPublicSuggestion, pendingDuplicateOutcome, publicCandidate } from './public-catalog-intake.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY;
 const number = process.env.ISSUE_NUMBER || '';
@@ -33,6 +32,7 @@ const messages = {
   stale: 'Please recheck the official source and provide a date checked within the past seven days. This issue stays open.',
   invalid: 'Some structured fields are invalid. Please use plain text, a valid official HTTPS URL and the options in the current suggestion form. This issue stays open.',
   duplicate: 'This offer may overlap an existing catalog entry or PR. Maintainer review is required to avoid duplicates. This issue stays open.',
+  'pending-unavailable': 'The duplicate check could not read all pending catalog changes. No draft was created; this suggestion will be retried automatically.',
   capacity: 'The catalog currently has three active delivery PRs. This suggestion is queued for an automatic retry; it stays open.',
   branch: 'A delivery branch already exists with different content or history. Maintainer review is required; no branch was overwritten.',
 };
@@ -52,6 +52,18 @@ function unchanged(issue, checkedMain) {
   return isPublicSuggestion(live) && live.title === issue.title && live.body === issue.body &&
     api('git/ref/heads/main').object.sha === checkedMain;
 }
+function readPendingText(pr, file) {
+  const headRepo = pr.head?.repo?.full_name;
+  const sha = pr.head?.sha;
+  if (!/^[\w.-]+\/[\w.-]+$/.test(headRepo || '') || !/^[a-f0-9]{40}$/.test(sha || ''))
+    throw Error('Cannot safely read pending service');
+  const blob = JSON.parse(gh(['api', 'repos/' + headRepo + '/contents/' + file.filename + '?ref=' + sha]));
+  if (blob.encoding !== 'base64' || typeof blob.content !== 'string' ||
+      (file.sha && file.sha !== blob.sha))
+    throw Error('Unexpected pending service content');
+  return Buffer.from(blob.content, 'base64').toString('utf8');
+}
+
 function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
   if (!isPublicSuggestion(issue)) return false;
   const n = issue.number;
@@ -83,32 +95,11 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
     if (!scheduled) status(n, messages.capacity);
     return false;
   }
-  const changed = new Map();
-  const ids = proposedServiceIds(openPRs, pr => {
-    const files = paged('pulls/' + pr.number + '/files?per_page=100');
-    changed.set(pr.number, files);
-    return files;
-  });
-  if (ids.has(candidate.id)) {
-    if (!scheduled) status(n, messages.duplicate);
+  const pending = pendingDuplicateOutcome(candidate, openPRs,
+    pr => paged('pulls/' + pr.number + '/files?per_page=100'), readPendingText);
+  if (pending !== 'clear') {
+    if (!scheduled) status(n, messages[pending]);
     return false;
-  }
-  // Compare pending additions across category/name/pricing URL as well as IDs.
-  for (const pr of openPRs) {
-    for (const file of changed.get(pr.number) || []) {
-      if (!serviceIdFromChangedPath(file.filename) || file.status === 'removed') continue;
-      const headRepo = pr.head?.repo?.full_name;
-      const sha = pr.head?.sha;
-      if (!/^[\w.-]+\/[\w.-]+$/.test(headRepo || '') || !/^[a-f0-9]{40}$/.test(sha || ''))
-        throw Error('Cannot safely read pending service');
-      const blob = JSON.parse(gh(['api', 'repos/' + headRepo + '/contents/' + file.filename + '?ref=' + sha]));
-      if (blob.encoding !== 'base64') throw Error('Unexpected pending service encoding');
-      const item = JSON.parse(Buffer.from(blob.content, 'base64').toString('utf8'));
-      if (candidateCollisions(candidate, [item]).length) {
-        if (!scheduled) status(n, messages.duplicate);
-        return false;
-      }
-    }
   }
   validateData([...catalog, candidate]);
   if (!unchanged(issue, checkedMain)) throw Error('Issue or main changed; retry with fresh data');
