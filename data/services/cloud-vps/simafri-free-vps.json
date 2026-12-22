@@ -1,0 +1,13 @@
+{
+  "id": "simafri-free-vps",
+  "name": "Simafri Free VPS",
+  "category": "cloud-vps",
+  "plan": "ongoing",
+  "free_limit": "One free Linux VPS per domain name with root SSH, Docker and Docker Compose: 0.5 vCPU, 512 MB RAM plus 1 GB swap, 5 GB mirrored NVMe and one public IPv6 address; websites are also served over IPv4 (HTTP and HTTPS) through Simafri's front end. No end date and no sleep.",
+  "watch_out": "Not instant: the project is reviewed, the domain is verified with a TXT record, then the request joins a waiting list. Within 7 days of activation the home page must carry a \"Powered by Simafri VPS\" link (rel=\"sponsored\"), kept for as long as the server runs; without it the server is suspended, then deleted 30 days later. Outbound port 25 closed; inbound UDP limited to replies; proxies, VPNs and mining prohibited. Commercial use is not stated on the page.",
+  "pricing_url": "https://www.simafri.com/en/free-vps/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-22",
+  "deployment_model": "cloud"
+}
