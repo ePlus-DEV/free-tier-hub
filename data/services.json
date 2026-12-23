@@ -12588,6 +12588,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "bitpont-public-market-data",
+    "name": "Bitpont Public Market Data API",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Read public DeFi market data without registration or an API key. Default limit of 30 request units per minute per client IP.",
+    "watch_out": "Shared limits per process default to 300 units per minute and 10,000 per 24 hours. Each batch item costs one unit. Limits can change. Trading and network fees are separate.",
+    "pricing_url": "https://www.bitpont.com/developers/free-access/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-23"
+  },
+  {
     "id": "bombardier-local-load-testing",
     "name": "Bombardier Local Load Testing",
     "category": "testing-qa",
