@@ -13097,6 +13097,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "dewlance-free-reseller-hosting",
+    "name": "Dewlance Free Reseller Hosting",
+    "category": "app-hosting",
+    "plan": "ongoing",
+    "free_limit": "10 GB disk space, 150 GB monthly bandwidth, DirectAdmin reseller control panel, SSL, Softaculous, PHP and MySQL; no website ads.",
+    "watch_out": "US-only hosting; no email accounts or WordPress Manager; ticket and community support. Accurate order details required; avoid VPN/proxy for quick setup. Optional paid reseller upgrade; card, commercial-use and overage terms not confirmed.",
+    "pricing_url": "https://www.dewlance.com/free-reseller-hosting",
+    "credit_card": "check",
+    "commercial_use": "check",
+    "last_checked": "2026-12-23",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "digitalocean-startups-credits",
     "name": "DigitalOcean Startups Program Credits",
     "category": "cloud-vps",
@@ -13995,6 +14008,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "fuck-data-brokers",
+    "name": "f*ck data brokers (Local CLI)",
+    "category": "auth-security",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed local Python CLI and stdio MCP server with no project account, subscription, or vendor software quota; generates, prepares or sends, and tracks data-broker deletion and opt-out requests across supported jurisdictions.",
+    "watch_out": "Users provide Python, a mailbox and local compute, and remain responsible for reviewing requests, sending or verification steps, legal applicability and follow-up. Broker coverage and request channels vary. The same site promotes a separate paid Agent Garrett service; this entry covers only the local open-source tool.",
+    "pricing_url": "https://databrokers.dev/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-21",
+    "deployment_model": "local"
+  },
+  {
     "id": "gatling-community-edition",
     "name": "Gatling Community Edition",
     "category": "testing-qa",
@@ -14580,6 +14606,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-08",
     "deployment_model": "local"
+  },
+  {
+    "id": "humanless-free",
+    "name": "Humanless Free",
+    "category": "testing-qa",
+    "plan": "ongoing",
+    "free_limit": "25 email or TOTP identities per month for testing sign-in flows, with up to 2 active at once and 3 TOTP authenticators in total. Incoming email is included.",
+    "watch_out": "Requires a verified email through Google or GitHub sign-in. SMS numbers are separate. Additional identities cost $0.06 each from prepaid credits with a $10 minimum top-up. Check commercial-use terms with the provider.",
+    "pricing_url": "https://usehumanless.com/pricing",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-22",
+    "deployment_model": "cloud"
   },
   {
     "id": "hymical-forms-self-hosted",
@@ -17315,6 +17354,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-11",
     "deployment_model": "self-hosted"
+  },
+  {
+    "id": "simafri-free-vps",
+    "name": "Simafri Free VPS",
+    "category": "cloud-vps",
+    "plan": "ongoing",
+    "free_limit": "One free Linux VPS per domain name with root SSH, Docker and Docker Compose: 0.5 vCPU, 512 MB RAM plus 1 GB swap, 5 GB mirrored NVMe and one public IPv6 address; websites are also served over IPv4 (HTTP and HTTPS) through Simafri's front end. No end date and no sleep.",
+    "watch_out": "Not instant: the project is reviewed, the domain is verified with a TXT record, then the request joins a waiting list. Within 7 days of activation the home page must carry a \"Powered by Simafri VPS\" link (rel=\"sponsored\"), kept for as long as the server runs; without it the server is suspended, then deleted 30 days later. Outbound port 25 closed; inbound UDP limited to replies; proxies, VPNs and mining prohibited. Commercial use is not stated on the page.",
+    "pricing_url": "https://www.simafri.com/en/free-vps/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "last_checked": "2026-12-22",
+    "deployment_model": "cloud"
   },
   {
     "id": "simulai-self-hosted",
