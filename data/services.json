@@ -15323,6 +15323,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "lunalytics-self-hosted",
+    "name": "Lunalytics Self-Hosted",
+    "category": "observability",
+    "plan": "ongoing",
+    "free_limit": "Free AGPL-3.0-or-later self-hosted uptime monitoring, HTTP/TCP/ping/JSON/push/Docker checks, status pages and incident management.",
+    "watch_out": "Provide and maintain your own server, storage and notification integrations; software is beta and AGPL obligations apply, including network source availability for modified versions.",
+    "pricing_url": "https://github.com/KSJaay/Lunalytics",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-23",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "m-affan01-no-code-form-builder",
     "name": "M-Affan01 No-code Form Builder",
     "category": "forms-surveys",
