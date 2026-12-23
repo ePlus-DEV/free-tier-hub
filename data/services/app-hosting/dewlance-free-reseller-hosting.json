@@ -1,0 +1,13 @@
+{
+  "id": "dewlance-free-reseller-hosting",
+  "name": "Dewlance Free Reseller Hosting",
+  "category": "app-hosting",
+  "plan": "ongoing",
+  "free_limit": "10 GB disk space, 150 GB monthly bandwidth, DirectAdmin reseller control panel, SSL, Softaculous, PHP and MySQL; no website ads.",
+  "watch_out": "US-only hosting; no email accounts or WordPress Manager; ticket and community support. Accurate order details required; avoid VPN/proxy for quick setup. Optional paid reseller upgrade; card, commercial-use and overage terms not confirmed.",
+  "pricing_url": "https://www.dewlance.com/free-reseller-hosting",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "last_checked": "2026-12-23",
+  "deployment_model": "cloud"
+}
