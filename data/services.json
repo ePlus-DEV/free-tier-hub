@@ -16341,6 +16341,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "openchangelog",
+    "name": "Openchangelog",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free AGPL-3.0 self-hosted changelog renderer with Markdown sources, search and RSS.",
+    "watch_out": "Bring your own infrastructure; hosting and optional third-party integrations may cost money. AGPL source-sharing obligations apply to modified network-served versions.",
+    "pricing_url": "https://openchangelog.com/open-source/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-24",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "openformy-self-hosted",
     "name": "OpenFormy",
     "category": "forms-surveys",
