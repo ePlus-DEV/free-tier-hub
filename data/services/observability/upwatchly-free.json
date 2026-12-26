@@ -1,0 +1,13 @@
+{
+  "id": "upwatchly-free",
+  "name": "Upwatchly Free",
+  "category": "observability",
+  "plan": "ongoing",
+  "free_limit": "20 monitors at five-minute intervals, 20 cron healthchecks, one server and one public status page. Seven days of check history.",
+  "watch_out": "One user and one monitoring region. REST API keys require a paid plan. Resources above the free limits are paused when a trial ends.",
+  "pricing_url": "https://upwatchly.com/pricing/",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "last_checked": "2026-12-26",
+  "deployment_model": "cloud"
+}
