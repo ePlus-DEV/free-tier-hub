@@ -1,0 +1,13 @@
+{
+  "id": "agent-parts",
+  "name": "Agent Parts Directory API",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Search the tool directory and read profiles without an account or API key. REST and the read-only MCP service share 120 requests per minute per IP address.",
+  "watch_out": "Requests above the shared limit return HTTP 429. Wait 60 seconds before retrying. Agent Parts does not bill overages. Listed products set their own prices. Check reuse rights before redistributing directory content.",
+  "pricing_url": "https://agentparts.dev/data/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-28"
+}
