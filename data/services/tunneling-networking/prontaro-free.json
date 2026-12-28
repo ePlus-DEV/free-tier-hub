@@ -1,0 +1,13 @@
+{
+  "id": "prontaro-free",
+  "name": "Prontaro Free",
+  "category": "tunneling-networking",
+  "plan": "ongoing",
+  "free_limit": "2 HTTPS tunnels with permanent URLs, 2 GB traffic/month, 40,000 HTTPS requests/month",
+  "watch_out": "Requires a payment card (not charged) or a GitHub account older than 90 days. Browser visitors see a warning page. No TCP tunnels or custom domains. Tunnels stop when the monthly quota runs out.",
+  "pricing_url": "https://prontaro.com/pricing/",
+  "credit_card": "yes",
+  "commercial_use": "yes",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-28"
+}
