@@ -1,0 +1,13 @@
+{
+  "id": "adminer",
+  "name": "Adminer",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free open-source database administration in a single PHP file; supports MySQL, MariaDB, PostgreSQL, SQLite and other engines under Apache-2.0 or GPL-2.0.",
+  "watch_out": "Requires a PHP runtime and database access. Secure access, updates and hosting are the operator's responsibility.",
+  "pricing_url": "https://github.com/vrana/adminer/blob/main/LICENSE",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
