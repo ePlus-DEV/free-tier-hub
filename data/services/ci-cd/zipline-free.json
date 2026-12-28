@@ -1,0 +1,13 @@
+{
+  "id": "zipline-free",
+  "name": "Zipline Free",
+  "category": "ci-cd",
+  "plan": "ongoing",
+  "free_limit": "12,000 vCPU-minutes/month on hosted Linux x64 runners for GitHub Actions, on any size from 2 to 64 vCPU (6,000 minutes on 2 vCPU, 3,000 on 4 vCPU), plus 500 GiB of Actions cache storage per organization.",
+  "watch_out": "Larger runners use the allowance faster. Runtime past it is billed at $0.001 per vCPU-minute and cache above 500 GiB at $0.030 per GiB a month; Docker layer cache and sticky disks are optional and have no free amount ($0.250 per GiB a month). Linux x64 only, no Arm, Windows, macOS or GPU runners.",
+  "pricing_url": "https://zipline.fast/pricing",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-27",
+  "deployment_model": "cloud"
+}
