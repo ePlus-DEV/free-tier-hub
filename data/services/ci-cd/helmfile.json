@@ -1,0 +1,13 @@
+{
+  "id": "helmfile",
+  "name": "Helmfile",
+  "category": "ci-cd",
+  "plan": "ongoing",
+  "free_limit": "Free MIT-licensed CLI for declarative Kubernetes Helm releases and manifest generation; no software usage cap.",
+  "watch_out": "Requires Helm, compatible Kubernetes configuration and separately provisioned infrastructure.",
+  "pricing_url": "https://github.com/helmfile/helmfile",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "local"
+}
