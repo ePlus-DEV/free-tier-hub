@@ -16913,6 +16913,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "prontaro-free",
+    "name": "Prontaro Free",
+    "category": "tunneling-networking",
+    "plan": "ongoing",
+    "free_limit": "2 HTTPS tunnels with permanent URLs, 2 GB traffic/month, 40,000 HTTPS requests/month",
+    "watch_out": "Requires a payment card (not charged) or a GitHub account older than 90 days. Browser visitors see a warning page. No TCP tunnels or custom domains. Tunnels stop when the monthly quota runs out.",
+    "pricing_url": "https://prontaro.com/pricing/",
+    "credit_card": "yes",
+    "commercial_use": "yes",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-28"
+  },
+  {
     "id": "proxmox-ve-self-hosted",
     "name": "Proxmox VE Self-Hosted Virtualization",
     "category": "cloud-vps",
@@ -18147,6 +18160,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-11",
     "deployment_model": "self-hosted"
+  },
+  {
+    "id": "upwatchly-free",
+    "name": "Upwatchly Free",
+    "category": "observability",
+    "plan": "ongoing",
+    "free_limit": "20 monitors at five-minute intervals, 20 cron healthchecks, one server and one public status page. Seven days of check history.",
+    "watch_out": "One user and one monitoring region. REST API keys require a paid plan. Resources above the free limits are paused when a trial ends.",
+    "pricing_url": "https://upwatchly.com/pricing/",
+    "credit_card": "check",
+    "commercial_use": "check",
+    "last_checked": "2026-12-26",
+    "deployment_model": "cloud"
   },
   {
     "id": "usesend-cloud-free",
