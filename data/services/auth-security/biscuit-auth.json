@@ -1,0 +1,13 @@
+{
+  "id": "biscuit-auth",
+  "name": "Eclipse Biscuit (Rust)",
+  "category": "auth-security",
+  "plan": "ongoing",
+  "free_limit": "Free Apache-2.0 Rust authorization-token library: create, attenuate and verify decentralized capability-based tokens and apply authorization policies in applications, with no per-request software quota.",
+  "watch_out": "Integrate into your own application and manage signing keys, policies and token revocation state. It is not a hosted identity provider or a complete authentication protocol. Infrastructure and integration costs are separate.",
+  "pricing_url": "https://github.com/eclipse-biscuit/biscuit-rust",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "local"
+}
