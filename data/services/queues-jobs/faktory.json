@@ -1,0 +1,13 @@
+{
+  "id": "faktory",
+  "name": "Faktory Open Source",
+  "category": "queues-jobs",
+  "plan": "ongoing",
+  "free_limit": "Free AGPL-3.0 background-job server with persistent queues, language-independent worker API, reservation timeouts, retries and a management web UI.",
+  "watch_out": "Operate the service and workers on your own infrastructure; separate commercial editions and support may cost money. AGPL obligations apply, including making corresponding source available when offering modified software over a network.",
+  "pricing_url": "https://github.com/contribsys/faktory",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
