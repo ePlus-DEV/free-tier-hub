@@ -17915,6 +17915,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "terragrunt",
+    "name": "Terragrunt",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free MIT-licensed infrastructure-as-code orchestration CLI for configuring and running OpenTofu or Terraform across multiple modules and environments.",
+    "watch_out": "Requires compatible IaC tooling and provider credentials. Cloud resources, remote state and any separate commercial support can cost money. No hosted infrastructure allowance is included.",
+    "pricing_url": "https://github.com/gruntwork-io/terragrunt",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "local"
+  },
+  {
     "id": "terramate-cli-local-iac",
     "name": "Terramate Open-Source IaC Orchestration CLI (Local)",
     "category": "ci-cd",
