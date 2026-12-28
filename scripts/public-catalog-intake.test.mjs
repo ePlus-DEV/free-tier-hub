@@ -57,7 +57,7 @@ test('reject stale, malformed, duplicated or unsafe fields', () => {
   ]) assert.throws(() => publicCandidate(issue(patch), today));
 });
 
-test('public intake workflow uses trusted main, shared capacity and Draft-only delivery', async () => {
+test('public intake workflow uses trusted main, shared lock and Draft-only delivery', async () => {
   const fs = await import('node:fs');
   const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   const workflow = read('.github/workflows/public-catalog-intake.yml');
@@ -65,7 +65,7 @@ test('public intake workflow uses trusted main, shared capacity and Draft-only d
   const template = read('.github/ISSUE_TEMPLATE/suggest-service.yml');
   assert.match(workflow, /ref: main/);
   assert.match(workflow, /group: catalog-candidate-delivery/);
-  assert.match(delivery, /length >= 3/);
+  assert.match(delivery, /remainingSlots\(openPRs\)\.manual/);
   assert.match(delivery, /'--draft'/);
   assert.match(delivery, /candidateCollisions/);
   assert.match(delivery, /pendingDuplicateOutcome/);
@@ -155,4 +155,55 @@ test('draft status write can fail and be retried without creating another draft'
   reconcilePublicStatus(42, found.html_url, (n, message) => writes.push({n, message}));
   assert.equal(writes[0].n, 42);
   assert.ok(writes[0].message.includes(existing.html_url));
+});
+
+import { parseSuggestion } from './public-catalog-intake.mjs';
+import { remainingSlots, manualMarker, retryRead, laneFor } from './catalog-delivery.mjs';
+
+test('#2671: None never confirms commercial rights, deployment or billing', () => {
+  const {candidate} = publicCandidate(issue({'Provider and product':'Online Vocal Remover',
+    'Catalog category':'ai-ml', 'Commercial use':'None'}), today);
+  assert.equal(candidate.id, 'online-vocal-remover');
+  assert.equal(candidate.commercial_use, 'check');
+  assert.equal(candidate.credit_card, 'no');
+  assert.equal(laneFor(candidate), 'manual');
+  const blank = publicCandidate(issue({'Credit card required':'_No response_',
+    'Deployment model of this specific offer':'None'}), today).candidate;
+  assert.equal(blank.credit_card, 'check');
+  assert.equal(blank.deployment_model, 'unclassified');
+  assert.deepEqual(parseSuggestion(issue({'Plan type':'None'}), today).missing, ['Plan type']);
+  assert.deepEqual(parseSuggestion(issue({'Commercial use':'probably'}), today).invalid, ['Commercial use']);
+  assert.deepEqual(parseSuggestion(issue({'Free allowance':'<tag>'}), today).invalid, ['Free allowance']);
+});
+
+test('manual drafts and blocked trusted deliveries do not occupy automatic slots', () => {
+  const trusted = {head:{ref:'catalog/add-example'}};
+  const manual = [{head:{ref:publicCatalogBranch(42)}}, {...trusted,body:manualMarker},
+    {...trusted,labels:[{name:'needs-review'}]}];
+  assert.deepEqual(remainingSlots(manual), {manual:0,automatic:3});
+  assert.deepEqual(remainingSlots([trusted, trusted, trusted, trusted]), {manual:3,automatic:0});
+  assert.deepEqual(remainingSlots([...manual, trusted]), {manual:0,automatic:2});
+  assert.equal(laneFor({plan:'ongoing',credit_card:'no',commercial_use:'yes'}),'automatic');
+});
+
+test('retry transient reads three times with backoff and fail fast for permission errors', () => {
+  const waits = [];
+  assert.throws(() => retryRead(() => { throw Error('HTTP 503'); }, ms => waits.push(ms)));
+  assert.deepEqual(waits, [1000,2000,4000]);
+  assert.throws(() => retryRead(() => { throw Error('HTTP 403'); }, ms => waits.push(ms)));
+  assert.equal(waits.length, 3);
+  let count = 0;
+  assert.equal(retryRead(() => { if (!count++) throw Error('HTTP 429'); return 'ok'; }, () => {}), 'ok');
+});
+
+test('existing bot drafts with unknown card terms use manual slots before migration', () => {
+  const pr = {head:{ref:'catalog/add-example-free'}, user:{login:'eplus-bot'},
+    body:'Automated delivery from candidate issue #2687.'};
+  const item = publicCandidate(issue({'Credit card required':'check'}), today).candidate;
+  const read = n => {
+    assert.equal(n, '2687');
+    return {title:'[catalog-candidate] example-free', body:JSON.stringify(item)};
+  };
+  assert.deepEqual(remainingSlots([pr], read), {automatic:3,manual:2});
+  assert.deepEqual(remainingSlots([pr], () => ({})), {automatic:2,manual:3});
 });

@@ -9,6 +9,7 @@ const DEPLOYMENT = new Map([
   ['Self-hosted (your server)', 'self-hosted'],
   ['Cloud + self-hosted (both in this offer)', 'hybrid'],
   ['Local / embedded (desktop, CLI, SDK, library)', 'local'],
+  ['None', 'unclassified'],
   ['Not confirmed', 'unclassified'],
 ]);
 const DEPLOYMENT_HEADING = 'Deployment model of this specific offer';
@@ -31,7 +32,7 @@ function fields(body) {
     const heading = /^### (.+)$/.exec(line);
     if (heading && headings.includes(heading[1])) {
       current = heading[1];
-      if (result.has(current)) throw Error('Repeated form field');
+      if (result.has(current)) throw Error('Repeated form field: ' + current);
       result.set(current, []);
     } else if (current) result.get(current).push(line);
   }
@@ -40,36 +41,40 @@ function fields(body) {
     return value === EMPTY ? '' : value;
   };
 }
-function plain(value, max) {
+function plain(value, max, label) {
   // These values become Markdown table cells and website copy. Reject markup,
   // control characters and multiline payloads, rather than interpreting them.
   if (!value || value.length > max || /[\x00-\x1f\x7f<>\[\]\x60|\\]/.test(value))
-    throw Error('Invalid plain-text field');
+    throw Error('Invalid plain-text field: ' + label);
   return value;
 }
 export function publicCandidate(issue, today = new Date().toISOString().slice(0, 10)) {
   if (!isPublicSuggestion(issue)) return { outcome: 'ignore' };
   const get = fields(issue.body);
   if (get('Request') !== 'Add new service') return { outcome: 'manual' };
-  if (headings.some(label => label !== DEPLOYMENT_HEADING && !get(label))) return { outcome: 'incomplete' };
+  const optional = [DEPLOYMENT_HEADING, 'Credit card required', 'Commercial use'];
+  const missing = headings.filter(label => !optional.includes(label) && (!get(label) || get(label) === 'None'));
+  if (missing.length) return { outcome: 'incomplete', missing };
+  const choice = label => !get(label) || get(label) === 'None' ? 'check' : get(label);
   const deployment = get(DEPLOYMENT_HEADING);
   const deploymentModel = DEPLOYMENT.get(deployment);
   if (deployment && !deploymentModel) throw Error('Invalid deployment model');
-  const name = plain(get('Provider and product'), 120);
+  const name = plain(get('Provider and product'), 120, 'Provider and product');
   const id = name.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!id || id.length > 100) throw Error('Invalid service ID');
   const pricing_url = get('Official pricing or documentation URL');
   // HTTPS only, no credentials or raw characters that can break Markdown links.
   if (pricing_url.length > 1024 || /[\s<>\[\]()\x60|\\]/.test(pricing_url)) throw Error('Invalid pricing URL');
+  if (!URL.canParse(pricing_url)) throw Error('Invalid pricing URL');
   const parsed = new URL(pricing_url);
   if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
       !parsed.hostname.includes('.') || /^(localhost|.*\.localhost)$/i.test(parsed.hostname)) throw Error('Invalid pricing URL');
   const candidate = validateCandidate({
     id, name, category: get('Catalog category'), plan: get('Plan type'),
-    free_limit: plain(get('Free allowance'), 500),
-    watch_out: plain(get('Important caveats'), 1000),
-    pricing_url, credit_card: get('Credit card required'), commercial_use: get('Commercial use'),
+    free_limit: plain(get('Free allowance'), 500, 'Free allowance'),
+    watch_out: plain(get('Important caveats'), 1000, 'Important caveats'),
+    pricing_url, credit_card: choice('Credit card required'), commercial_use: choice('Commercial use'),
     ...(deploymentModel ? { deployment_model: deploymentModel } : {}),
     last_checked: get('Date checked'),
   }, today);
@@ -123,4 +128,15 @@ export function pendingDuplicateOutcome(candidate, openPRs, filesForPR, readText
     }
   }
   return deferred ? 'pending-unavailable' : 'clear';
+}
+
+// Only emit allowlisted field names, never provider text or raw errors.
+export function parseSuggestion(issue, today) {
+  try { return publicCandidate(issue, today); } catch (error) {
+    const keys = ['service ID', 'pricing URL', '', 'deployment model', '', 'category', 'unsupported plan',
+      'free_limit', 'watch_out', 'credit_card', 'commercial_use', 'last_checked'];
+    const invalid = headings.filter((label, i) => error.message.endsWith(': ' + label) ||
+      (keys[i] && error.message.includes(keys[i])));
+    return { outcome: 'invalid', invalid };
+  }
 }

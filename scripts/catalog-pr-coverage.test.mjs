@@ -81,10 +81,10 @@ test('both queue entry points consult changed shards, retain human review and 3-
   }
   assert.match(consumer, /proposedIds\.has\(id\)/);
   assert.match(consumer, /proposedIds\.has\(candidate\.id\)/);
-  assert.match(consumer, /openCatalog\.length >= 3/);
+  assert.match(consumer, /slots\[lane\]--/);
   assert.match(candidate, /pending\.has\(candidate\.id\)/);
-  assert.match(candidate, /\[ "\$open_count" -ge 3 \]/);
+  assert.match(candidate, /remainingSlots\(openPRs\)\[lane\]/);
   assert.match(candidate, /gh pr create --draft/);
   assert.doesNotMatch(candidate, /gh pr merge/);
-  assert.match(consumer, /cron: '23 \* \* \* \*'/);
+  assert.match(consumer, /cron: '8,23,38,53 \* \* \* \*'/);
 });
