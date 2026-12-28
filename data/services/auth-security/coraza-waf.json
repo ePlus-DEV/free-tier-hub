@@ -1,0 +1,13 @@
+{
+  "id": "coraza-waf",
+  "name": "OWASP Coraza WAF",
+  "category": "auth-security",
+  "plan": "ongoing",
+  "free_limit": "Free Apache-2.0 Go web application firewall library with ModSecurity-style SecLang rule processing and OWASP Core Rule Set v4 compatibility; no metered software allowance.",
+  "watch_out": "Integrate and operate the library or an appropriate connector yourself; infrastructure, rule tuning, maintenance and false positives are your responsibility. This is not a managed WAF service. Comply with Apache-2.0 notices.",
+  "pricing_url": "https://github.com/corazawaf/coraza",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "local"
+}
