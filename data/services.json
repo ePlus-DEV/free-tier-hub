@@ -14946,6 +14946,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "k9s",
+    "name": "K9s",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free Apache-2.0 terminal interface for Kubernetes cluster navigation, monitoring and resource management; no software seat or usage quota.",
+    "watch_out": "Requires an accessible Kubernetes cluster and suitable RBAC permissions. Cluster infrastructure and support are separate.",
+    "pricing_url": "https://github.com/derailed/k9s/blob/master/README.md",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "local"
+  },
+  {
     "id": "kaimail-basic-free",
     "name": "KaiMail Basic Free",
     "category": "email-notifications",
