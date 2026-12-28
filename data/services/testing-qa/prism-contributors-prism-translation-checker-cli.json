@@ -1,0 +1,13 @@
+{
+  "id": "prism-contributors-prism-translation-checker-cli",
+  "name": "Prism contributors — Prism translation checker CLI",
+  "category": "testing-qa",
+  "plan": "ongoing",
+  "free_limit": "Unlimited local translation checks with no reset period. Compares source and target JSON files up to 1 MiB each for missing keys, blank translations and placeholder differences.",
+  "watch_out": "Requires your own machine and Node.js 22 or newer. No expiry, subscription or card. The CLI checks translation files only. Live site testing needs a separate Chromium setup.",
+  "pricing_url": "https://github.com/ThamaraiselvanS2005/prism/blob/main/docs/TRANSLATION-CI.md",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "local",
+  "last_checked": "2026-12-26"
+}
