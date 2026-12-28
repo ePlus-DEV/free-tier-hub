@@ -12900,6 +12900,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "citus",
+    "name": "Citus Open Source",
+    "category": "databases",
+    "plan": "ongoing",
+    "free_limit": "Free AGPL-3.0 distributed PostgreSQL extension for sharding and multi-node relational workloads.",
+    "watch_out": "Requires PostgreSQL infrastructure and cluster administration; comply with AGPL obligations; managed hosting is separate.",
+    "pricing_url": "https://github.com/citusdata/citus",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "claude-for-startups-api-credits",
     "name": "Claude for Startups API Credits",
     "category": "ai-ml",
