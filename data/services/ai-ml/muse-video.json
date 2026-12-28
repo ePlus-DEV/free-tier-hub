@@ -1,0 +1,13 @@
+{
+  "id": "muse-video",
+  "name": "Muse Video",
+  "category": "ai-ml",
+  "plan": "limited-duration",
+  "free_limit": "Starting sign-in credit balance; 4 credits per second of 720p video with sound (5s = 20 credits, 10s = 40 credits, 30s = 120 credits). Exact initial credit amount and any expiry or reset period are not published on the pricing page.",
+  "watch_out": "Free-plan videos are public and may appear in the Muse Video showcase; private clips require an upgrade. Starting credit amount, credit expiry and any payment-card requirement are not published on the pricing page; commercial use is explicitly stated for paid plans only.",
+  "pricing_url": "https://muse-video.ai/pricing",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-26"
+}
