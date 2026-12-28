@@ -12248,6 +12248,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "agent-parts",
+    "name": "Agent Parts Directory API",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Search the tool directory and read profiles without an account or API key. REST and the read-only MCP service share 120 requests per minute per IP address.",
+    "watch_out": "Requests above the shared limit return HTTP 429. Wait 60 seconds before retrying. Agent Parts does not bill overages. Listed products set their own prices. Check reuse rights before redistributing directory content.",
+    "pricing_url": "https://agentparts.dev/data/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-28"
+  },
+  {
     "id": "agent-relay-self-hosted",
     "name": "Agent Relay Self-Hosted Encrypted Agent Inbox",
     "category": "ai-assistants",
@@ -13006,6 +13019,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "crossplane",
+    "name": "Crossplane",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free Apache-2.0 Kubernetes-native control plane framework: compose and manage infrastructure using Providers, Functions and Configuration resources; install through Helm.",
+    "watch_out": "Requires your own supported Kubernetes cluster and Helm; provisioned cloud services, provider accounts, cluster compute and operational support may incur costs. Apache-2.0 compliance applies.",
+    "pricing_url": "https://github.com/crossplane/crossplane",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "cue-by-manus-early-access",
     "name": "Cue by Manus — Free Early Access",
     "category": "ai-assistants",
@@ -13564,6 +13590,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-01",
     "deployment_model": "local"
+  },
+  {
+    "id": "faktory",
+    "name": "Faktory Open Source",
+    "category": "queues-jobs",
+    "plan": "ongoing",
+    "free_limit": "Free AGPL-3.0 background-job server with persistent queues, language-independent worker API, reservation timeouts, retries and a management web UI.",
+    "watch_out": "Operate the service and workers on your own infrastructure; separate commercial editions and support may cost money. AGPL obligations apply, including making corresponding source available when offering modified software over a network.",
+    "pricing_url": "https://github.com/contribsys/faktory",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
   },
   {
     "id": "fastertest-self-hosted",
@@ -18631,6 +18670,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "zipline-free",
+    "name": "Zipline Free",
+    "category": "ci-cd",
+    "plan": "ongoing",
+    "free_limit": "12,000 vCPU-minutes/month on hosted Linux x64 runners for GitHub Actions, on any size from 2 to 64 vCPU (6,000 minutes on 2 vCPU, 3,000 on 4 vCPU), plus 500 GiB of Actions cache storage per organization.",
+    "watch_out": "Larger runners use the allowance faster. Runtime past it is billed at $0.001 per vCPU-minute and cache above 500 GiB at $0.030 per GiB a month; Docker layer cache and sticky disks are optional and have no free amount ($0.250 per GiB a month). Linux x64 only, no Arm, Windows, macOS or GPU runners.",
+    "pricing_url": "https://zipline.fast/pricing",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-27",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "zoho-forms-free",
     "name": "Zoho Forms Free",
     "category": "forms-surveys",
@@ -18655,6 +18707,19 @@
     "commercial_use": "check",
     "last_checked": "2026-11-15",
     "deployment_model": "cloud"
+  },
+  {
+    "id": "zoraxy",
+    "name": "Zoraxy",
+    "category": "tunneling-networking",
+    "plan": "ongoing",
+    "free_limit": "Free AGPL-3.0 self-managed HTTP reverse proxy and forwarding tool, with standalone web management and downloadable binaries for multiple operating systems.",
+    "watch_out": "Provide your own network, server, DNS and TLS configuration and protect the management interface. Cloud resources and domain registration can cost money. Comply with AGPL source-sharing requirements for modified network deployments.",
+    "pricing_url": "https://github.com/tobychui/zoraxy",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
   },
   {
     "id": "zorvik-local-api-testing",
