@@ -1,0 +1,13 @@
+{
+  "id": "zoraxy",
+  "name": "Zoraxy",
+  "category": "tunneling-networking",
+  "plan": "ongoing",
+  "free_limit": "Free AGPL-3.0 self-managed HTTP reverse proxy and forwarding tool, with standalone web management and downloadable binaries for multiple operating systems.",
+  "watch_out": "Provide your own network, server, DNS and TLS configuration and protect the management interface. Cloud resources and domain registration can cost money. Comply with AGPL source-sharing requirements for modified network deployments.",
+  "pricing_url": "https://github.com/tobychui/zoraxy",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
