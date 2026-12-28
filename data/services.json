@@ -18592,6 +18592,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "weatherapi",
+    "name": "WeatherAPI.com Free",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "100,000 calls/month with current weather, 3-day forecast and location search; 10 requests/second per account.",
+    "watch_out": "7-day Business trial automatically downgrades to ongoing Free if not upgraded. Monthly quota exhaustion blocks results until next month unless paid top-up purchased. No resale of raw weather data.",
+    "pricing_url": "https://www.weatherapi.com/pricing",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "webhookwhisper-free-webhook-testing",
     "name": "WebhookWhisper Free Webhook Testing",
     "category": "webhooks-events",
