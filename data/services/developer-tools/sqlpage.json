@@ -1,0 +1,13 @@
+{
+  "id": "sqlpage",
+  "name": "SQLPage",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free MIT-licensed self-managed SQL web application builder: render query results into tables, forms and charts using the downloadable server or Docker image, without a metered software quota.",
+  "watch_out": "Provide and secure your own server and database; hosting, database and external services may charge. Managed hosting is separate. Preserve MIT notices when redistributing.",
+  "pricing_url": "https://github.com/sqlpage/SQLPage",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
