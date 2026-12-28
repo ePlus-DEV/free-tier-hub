@@ -13097,6 +13097,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "dbgate-community",
+    "name": "DbGate Community",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free GPL-3.0 Community database client: one user, unlimited database connections, standard SQL and MongoDB support, Redis GUI, and a self-hosted web edition.",
+    "watch_out": "Self-hosted web edition requires your own infrastructure and database credentials. Premium team access controls, advanced features and some database engines require paid editions; comply with GPL-3.0 when distributing modified software.",
+    "pricing_url": "https://www.dbgate.io/pricing/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "devspace-kubernetes-cli-local",
     "name": "DevSpace Open-Source Kubernetes Development CLI (Local)",
     "category": "ci-cd",
