@@ -1,0 +1,13 @@
+{
+  "id": "bothosting-spark",
+  "name": "Bothosting Spark",
+  "category": "app-hosting",
+  "plan": "ongoing",
+  "free_limit": "1 deployment; 256 MB RAM, 512 MB disk, 25% CPU, 1 port; custom domains with HTTPS; GitHub App deploys (public and private repos) with PR previews and git rollback; static sites, Node.js, Python, Docker, Redis, and Discord/Telegram/WhatsApp/Slack bots.",
+  "watch_out": "Requires signing in to the site or panel once every 7 days to keep the free deployment active. Managed PostgreSQL, MySQL, and MongoDB require paid Relay+ plans (and app + database take 2 deploy slots). Hourly backups are node-dependent.",
+  "pricing_url": "https://bothosting.dev/hosting/pricing/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "last_checked": "2026-12-27",
+  "deployment_model": "cloud"
+}
