@@ -210,25 +210,30 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          open_count="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
-            --jq '.[] | select(.head.ref | startswith("catalog/add-") or test("^catalog/public-issue-[1-9][0-9]*$")) | .number' \
-            | wc -l | tr -d '[:space:]')"
-          if [ "$open_count" -ge 3 ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::$open_count catalog PRs open; leave this candidate Issue queued for later retry."
-          else
-            # The candidate may already be covered by a maintainer batch PR
-            # whose branch is NOT named catalog/add-<id>. Prevent duplicate PRs.
-            node --input-type=module <<'NODE'
+          node --input-type=module <<'NODE'
+          import { remainingSlots, laneFor, manualMarker, retryRead } from './scripts/catalog-delivery.mjs';
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
           import { proposedServiceIds } from './scripts/catalog-pr-coverage.mjs';
           const repo = process.env.GITHUB_REPOSITORY;
           const candidate = JSON.parse(fs.readFileSync('/tmp/candidate.json', 'utf8'));
-          const api = endpoint => JSON.parse(execFileSync('gh', [
+          const api = endpoint => retryRead(() => JSON.parse(execFileSync('gh', [
             'api', '--paginate', '--slurp', 'repos/' + repo + '/' + endpoint
-          ], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })).flat();
+          ], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })).flat());
           const openPRs = api('pulls?state=open&per_page=100');
+          const own = openPRs.find(pr => pr.head?.ref === 'catalog/add-' + candidate.id &&
+            pr.head.repo?.full_name === repo && pr.user?.login === 'eplus-bot');
+          if (own) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'available=false\nexisting=true\n');
+            process.exit(0);
+          }
+          const lane = laneFor(candidate);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'marker=' + (lane === 'manual' ? manualMarker : '') + '\n');
+          if (!remainingSlots(openPRs)[lane]) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'available=false\n');
+            console.log('::notice::No free slots in ' + lane + ' queue');
+            process.exit(0);
+          }
           const pending = proposedServiceIds(openPRs, pr =>
             api('pulls/' + pr.number + '/files?per_page=100'));
           const alreadyCovered = pending.has(candidate.id);
@@ -239,7 +244,6 @@ jobs:
               ' is already proposed in an open PR; leave candidate Issue queued.');
           }
           NODE
-          fi
 
       - name: Update source data
         if: steps.capacity.outputs.available == 'true'
@@ -323,7 +327,7 @@ jobs:
           set -euo pipefail
           url="$(gh pr list --state open --head "$DELIVERY_BRANCH" --json url --jq '.[0].url // empty')"
           if [ -z "$url" ]; then
-            url="$(gh pr create --draft --base main --head "$DELIVERY_BRANCH" --title "catalog: add ${SERVICE_ID//-/ }" --body "Automated delivery from candidate issue #${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}. Catalog generation and validation passed before opening this PR.")"
+            url="$(gh pr create --draft --base main --head "$DELIVERY_BRANCH" --title "catalog: add ${SERVICE_ID//-/ }" --body "Automated delivery from candidate issue #${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}. Catalog generation and validation passed before opening this PR. ${{ steps.capacity.outputs.marker }}")"
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Draft PR: $url" >> "$GITHUB_STEP_SUMMARY"
@@ -336,3 +340,26 @@ jobs:
         run: |
           ISSUE_NUMBER="${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}"
           gh issue comment "$ISSUE_NUMBER" --body "Delivery PR created: $PR_URL. This issue stays open until the PR is merged."
+
+
+      - name: Sync candidate issue status
+        if: always() && steps.identity.outcome != 'skipped' && steps.identity.outcome != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}
+          IDENTITY: ${{ steps.identity.outputs.outcome }}
+          READY: ${{ steps.deployment.outputs.ready }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+          FAILED: ${{ failure() }}
+          EXISTING: ${{ steps.capacity.outputs.existing }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { setStatus } from './scripts/catalog-delivery.mjs';
+          const { ISSUE_NUMBER, IDENTITY, READY, PR_URL, FAILED } = process.env;
+          if (IDENTITY !== 'closed') {
+            const state = PR_URL || process.env.EXISTING === 'true' ? 'pr-created' : FAILED === 'true' ? 'automation-failed' :
+              IDENTITY === 'duplicate' ? 'duplicate' : IDENTITY === 'review' ? 'needs-review' :
+              READY === 'true' ? 'queued' : 'needs-info';
+            setStatus(ISSUE_NUMBER, state);
+          }
+          NODE

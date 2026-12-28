@@ -109,7 +109,7 @@ test('every catalog workflow uses the same parser and preserves existing automat
   assert.match(merge, /parseCandidateIssue\(issue\.body/);
   assert.match(merge, /sameData\(candidate, actual\)/);
   assert.match(merge, /--match-head-commit/);
-  assert.match(consumer, /openCatalog\.length >= 3/);
+  assert.ok(consumer.includes("remainingSlots(openPRs)"));
 });
 
 test('new trusted JSON Issues are normalized while historical Issues remain unchanged', () => {

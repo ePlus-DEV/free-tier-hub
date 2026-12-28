@@ -1,19 +1,22 @@
 // Run only on trusted main. Public issue content is data, never shell code.
 import { execFileSync } from 'node:child_process';
-import { isCatalogDeliveryPR, publicCatalogBranch, publicCatalogPRBodyPrefix } from './catalog-pr-coverage.mjs';
+import { publicCatalogBranch, publicCatalogPRBodyPrefix } from './catalog-pr-coverage.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadServices, serviceFile, writeService } from './catalog-source.mjs';
 import { validateData } from './catalog.mjs';
-import { candidateCollisions } from './catalog-dedup.mjs';
-import { isPublicSuggestion, pendingDuplicateOutcome, publicCandidate } from './public-catalog-intake.mjs';
+import { remainingSlots, retryRead, setStatus } from './catalog-delivery.mjs';
+import { candidateCollisions, confirmedCatalogDuplicate } from './catalog-dedup.mjs';
+import { isPublicSuggestion, pendingDuplicateOutcome, parseSuggestion } from './public-catalog-intake.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY;
 const number = process.env.ISSUE_NUMBER || '';
 const marker = '<!-- free-tier-hub-public-intake:v1 -->';
-const gh = args => execFileSync('gh', args, {
+const execute = args => execFileSync('gh', args, {
   encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
 }).trim();
+const gh = args => args.includes('--method') || args[1] === 'create'
+  ? execute(args) : retryRead(() => execute(args));
 const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const api = endpoint => JSON.parse(gh(['api', 'repos/' + repo + '/' + endpoint]));
 const paged = endpoint => JSON.parse(gh(['api', '--paginate', '--slurp',
@@ -34,7 +37,7 @@ const messages = {
   invalid: 'Some structured fields are invalid. Please use plain text, a valid official HTTPS URL and the options in the current suggestion form. This issue stays open.',
   duplicate: 'This offer may overlap an existing catalog entry or PR. Maintainer review is required to avoid duplicates. This issue stays open.',
   'pending-unavailable': 'The duplicate check could not read all pending catalog changes. No draft was created; this suggestion will be retried automatically.',
-  capacity: 'The catalog currently has three active delivery PRs. This suggestion is queued for an automatic retry; it stays open.',
+  capacity: 'The catalog currently has three active manual review PRs. This suggestion is queued for an automatic retry; it stays open.',
   branch: 'A delivery branch already exists with different content or history. Maintainer review is required; no branch was overwritten.',
 };
 
@@ -50,9 +53,6 @@ export function reconcilePublicStatus(n, url, writeStatus = status, warn = conso
     // The PR is durable even when a comment write fails. Retry next scan.
     warn('Could not update status for public issue #' + n + '; will retry.');
   }
-}
-function parse(issue) {
-  try { return publicCandidate(issue); } catch { return { outcome: 'invalid' }; }
 }
 function same(a, b) {
   return JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
@@ -77,25 +77,53 @@ function readPendingText(pr, file) {
   return Buffer.from(blob.content, 'base64').toString('utf8');
 }
 
-function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
+function isConfirmedPaid(issue) {
+  return isPublicSuggestion(issue) && issue.labels?.some(l => l.name === 'confirmed-no-free-tier') &&
+    /^### Request\s+Add new service\s*(?=^### |$)/m.test(issue.body);
+}
+
+function deliver(issue, openPRs, catalog, checkedMain) {
   if (!isPublicSuggestion(issue)) return false;
   const n = issue.number;
   if (!Number.isSafeInteger(n) || n <= 0) throw Error('Invalid issue number');
+  const mark = state => setStatus(n, state, issue.labels);
+  const report = (state, message) => {
+    status(n, message);
+    mark(state);
+    return false;
+  };
   const existing = existingPublicDelivery(openPRs, repo, n);
   if (existing) {
     reconcilePublicStatus(n, existing.html_url);
+    mark('pr-created');
     return false;
   }
   const link = new RegExp('(?:^|\\n)(?:Closes|Fixes|Resolves) #' + n + '(?:\\s|$)', 'i');
   const linked = openPRs.find(pr => link.test(pr.body || ''));
   if (linked) {
-    if (!scheduled) status(n, 'A PR already exists for this issue: #' + linked.number + '. Review it rather than creating another PR.');
+    return report('pr-created', 'A PR already exists for this issue: #' + linked.number + '. Review it rather than creating another PR.');
+  }
+  // A maintainer confirms paid-only offers with a repository label.
+  // A submitter's free-text claims never trigger automatic closure.
+  if (isConfirmedPaid(issue)) {
+    status(n, 'A maintainer confirmed this offer has no free tier. Closing as out of scope.');
+    const latest = api('issues/' + n);
+    if (latest.body === issue.body && isConfirmedPaid(latest) && unchanged(issue, checkedMain)) {
+      gh(['api', '--method', 'PATCH', 'repos/' + repo + '/issues/' + n,
+        '-f', 'state=closed', '-f', 'state_reason=not_planned']);
+    }
     return false;
   }
-  const result = parse(issue);
+  const result = parseSuggestion(issue);
   if (result.outcome !== 'candidate') {
-    if (!scheduled && messages[result.outcome]) status(n, messages[result.outcome]);
-    return false;
+    if (result.outcome === 'manual') return report('needs-review', messages.manual);
+    const fields = result.missing || result.invalid;
+    const message = fields?.length ? 'Please edit the original issue to complete or correct these fields: ' +
+      fields.join(', ') + '. The form will be checked again automatically.' : messages[result.outcome];
+    // Replies can contain new evidence, but never replace structured fields.
+    const reply = issue.comments && paged('issues/' + n + '/comments?per_page=100')
+      .some(c => c.user?.login === issue.user?.login && c.user?.login !== 'eplus-bot');
+    return report(reply ? 'needs-review' : 'needs-info', message);
   }
   const candidate = result.candidate;
   const branch = publicCatalogBranch(n);
@@ -103,22 +131,29 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
   const history = JSON.parse(gh(['pr', 'list', '--repo', repo, '--state', 'all',
     '--head', branch, '--json', 'number,state', '--limit', '1']));
   if (history.length) {
-    if (!scheduled) status(n, 'A delivery PR already exists: #' + history[0].number + '. A maintainer can review its status.');
+    return report('needs-review', 'A delivery PR already exists: #' + history[0].number + '. A maintainer can review its status.');
+  }
+  const duplicate = confirmedCatalogDuplicate(candidate, catalog);
+  if (duplicate && duplicate.id === candidate.id &&
+      !candidateCollisions(candidate, catalog).length) {
+    if (!unchanged(issue, checkedMain)) return false;
+    report('duplicate', 'Already listed: https://github.com/' + repo + '/blob/main/' + serviceFile(duplicate));
+    if (unchanged(issue, checkedMain)) {
+      gh(['api', '--method', 'PATCH', 'repos/' + repo + '/issues/' + n,
+        '-f', 'state=closed', '-f', 'state_reason=duplicate']);
+    }
     return false;
   }
   if (catalog.some(item => item.id === candidate.id) || candidateCollisions(candidate, catalog).length) {
-    if (!scheduled) status(n, messages.duplicate);
-    return false;
+    return report('needs-review', messages.duplicate);
   }
-  if (openPRs.filter(isCatalogDeliveryPR).length >= 3) {
-    if (!scheduled) status(n, messages.capacity);
-    return false;
+  if (!remainingSlots(openPRs).manual) {
+    return report('queued', messages.capacity);
   }
   const pending = pendingDuplicateOutcome(candidate, openPRs,
     pr => paged('pulls/' + pr.number + '/files?per_page=100'), readPendingText);
   if (pending !== 'clear') {
-    if (!scheduled) status(n, messages[pending]);
-    return false;
+    return report(pending === 'duplicate' ? 'needs-review' : 'automation-failed', messages[pending]);
   }
   validateData([...catalog, candidate]);
   if (!unchanged(issue, checkedMain)) return false;
@@ -131,8 +166,7 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
     const ref = 'origin/' + branch;
     if (git(['diff', '--name-only', checkedMain + '...' + ref]) !== shard ||
         !same(JSON.parse(git(['show', ref + ':' + shard])), candidate)) {
-      if (!scheduled) status(n, messages.branch);
-      return false;
+      return report('needs-review', messages.branch);
     }
   } else {
     git(['switch', '-c', branch]);
@@ -159,6 +193,7 @@ function deliver(issue, openPRs, catalog, checkedMain, scheduled) {
     '--body', publicCatalogPRBodyPrefix + n + '.\n\nCloses #' + n +
       '\n\nThis Draft PR contains contributor-reported data. Source claims, including the submitted date checked, must be independently verified by a maintainer before publication. CI checks schema and consistency only. This PR is excluded from trusted automatic merge.']);
   reconcilePublicStatus(n, url);
+  mark('pr-created');
   return true;
 }
 
@@ -168,11 +203,26 @@ function run() {
   if (gh(['api', 'user', '--jq', '.login']) !== 'eplus-bot') throw Error('EPLUS_BOT_TOKEN must authenticate as eplus-bot');
   const checkedMain = git(['rev-parse', 'HEAD']);
   const catalog = loadServices();
-  const openPRs = paged('pulls?state=open&per_page=100');
+  let openPRs = paged('pulls?state=open&per_page=100');
   const issues = number ? [api('issues/' + number)] : paged('issues?state=open&per_page=100')
     .filter(isPublicSuggestion).sort((a, b) => a.number - b.number);
   for (const issue of issues) {
-    if (deliver(issue, openPRs, catalog, checkedMain, !number)) break;
+    try {
+      if (deliver(issue, openPRs, catalog, checkedMain)) {
+        // Stop the batch if GitHub's PR list has not caught up.
+        const refreshed = paged('pulls?state=open&per_page=100');
+        if (!existingPublicDelivery(refreshed, repo, issue.number)) break;
+        openPRs = refreshed;
+      }
+    } catch (error) {
+      setStatus(issue.number, 'automation-failed');
+      console.error('Public intake failed for #' + issue.number, error.message);
+      process.exitCode = 1;
+      // Never continue writing after a partial push or a stale checkout.
+      if (git(['rev-parse', 'HEAD']) !== checkedMain ||
+          api('git/ref/heads/main').object.sha !== checkedMain) break;
+      openPRs = paged('pulls?state=open&per_page=100');
+    }
   }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run();

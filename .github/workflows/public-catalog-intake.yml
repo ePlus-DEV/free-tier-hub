@@ -2,7 +2,11 @@ name: Public catalog suggestion intake
 
 on:
   issues:
-    types: [opened, edited, reopened]
+    types: [opened, edited, reopened, labeled]
+  issue_comment:
+    types: [created, edited]
+  pull_request:
+    types: [closed]
   workflow_dispatch:
     inputs:
       issue_number:
@@ -10,14 +14,14 @@ on:
         required: true
         type: string
   schedule:
-    - cron: '37 * * * *'
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
   issues: read
   pull-requests: read
 
-# Share the trusted queue's delivery lock and three-PR capacity.
+# Serialize all catalog writes. Manual and automatic PRs have separate limits.
 concurrency:
   group: catalog-candidate-delivery
   queue: max
@@ -25,7 +29,17 @@ concurrency:
 
 jobs:
   intake:
-    if: github.event_name != 'issues' || (github.event.issue.state == 'open' && startsWith(github.event.issue.title, '[Catalog] '))
+    if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       (startsWith(github.event.pull_request.head.ref, 'catalog/public-issue-') ||
+        contains(github.event.pull_request.body, '<!-- catalog:manual-review -->'))) ||
+      (!github.event.issue.pull_request && github.event.issue.state == 'open' &&
+       startsWith(github.event.issue.title, '[Catalog] ') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'confirmed-no-free-tier') &&
+       (github.event_name != 'issue_comment' || (github.event.comment.user.login == github.event.issue.user.login &&
+        github.event.comment.user.login != 'eplus-bot')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
