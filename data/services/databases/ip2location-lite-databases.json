@@ -1,0 +1,13 @@
+{
+  "id": "ip2location-lite-databases",
+  "name": "IP2Location LITE databases",
+  "category": "databases",
+  "plan": "ongoing",
+  "free_limit": "Free downloadable IP geolocation databases for unlimited local lookups, updated on the 1st and 15th of each month",
+  "watch_out": "Licensed under CC BY-SA 4.0, which requires attribution and applies ShareAlike to redistributed data or adaptations. Accuracy is lower than the commercial databases, and the user provides the storage and server. Updated twice a month.",
+  "pricing_url": "https://lite.ip2location.com/",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "local",
+  "last_checked": "2026-12-29"
+}
