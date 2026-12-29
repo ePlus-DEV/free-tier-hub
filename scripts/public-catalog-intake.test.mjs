@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isCatalogDeliveryPR, publicCatalogBranch } from './catalog-pr-coverage.mjs';
-import { existingPublicDelivery, reconcilePublicStatus, unchanged } from './deliver-public-catalog.mjs';
+import { isPublicCatalogPR, publicCatalogBranch } from './catalog-pr-coverage.mjs';
+import { existingPublicDelivery, reconcilePublicStatus, MainChangedError, unchanged } from './deliver-public-catalog.mjs';
 import { pendingDuplicateOutcome, publicCandidate } from './public-catalog-intake.mjs';
 
 const today = '2026-12-21';
@@ -65,7 +65,7 @@ test('public intake workflow uses trusted main, shared lock and Draft-only deliv
   const template = read('.github/ISSUE_TEMPLATE/suggest-service.yml');
   assert.match(workflow, /ref: main/);
   assert.match(workflow, /group: catalog-candidate-delivery/);
-  assert.match(delivery, /remainingSlots\(openPRs\)\.manual/);
+  assert.doesNotMatch(delivery, /remainingSlots|messages\.capacity|openPRs\.length/);
   assert.match(delivery, /'--draft'/);
   assert.match(delivery, /candidateCollisions/);
   assert.match(delivery, /pendingDuplicateOutcome/);
@@ -122,7 +122,7 @@ test('unavailable file reads or listings defer instead of approving unchecked du
     () => JSON.stringify({id: 'other', name: candidate.name, pricing_url: 'https://other.example/free'}), () => {}), 'duplicate');
 });
 
-test('separate public and trusted branches both count against the shared delivery limit', () => {
+test('public and trusted branches stay distinct even with similar service IDs', () => {
   const repo = 'ePlus-DEV/free-tier-hub';
   const base = {head:{repo:{full_name:repo}},user:{login:'eplus-bot'}};
   const trusted = {...base,head:{...base.head,ref:'catalog/add-public-issue-42'}};
@@ -130,7 +130,7 @@ test('separate public and trusted branches both count against the shared deliver
   assert.notEqual(publicPR.head.ref, trusted.head.ref);
   assert.equal(existingPublicDelivery([trusted], repo, 42), undefined);
   assert.equal(existingPublicDelivery([trusted, publicPR], repo, 42), publicPR);
-  assert.deepEqual([trusted, publicPR, {head:{ref:'fix/ui'}}].filter(isCatalogDeliveryPR), [trusted, publicPR]);
+  assert.deepEqual([trusted, publicPR, {head:{ref:'fix/ui'}}].filter(isPublicCatalogPR), [publicPR]);
 });
 
 test('an edited or closed issue is deferred, while stale main invalidates the whole batch', () => {
@@ -140,7 +140,8 @@ test('an edited or closed issue is deferred, while stale main invalidates the wh
   assert.equal(unchanged(snapshot, 'snapshot', reader(snapshot)), true);
   assert.equal(unchanged(snapshot, 'snapshot', reader({...snapshot, body: 'edited'})), false);
   assert.equal(unchanged(snapshot, 'snapshot', reader({...snapshot, state: 'closed'})), false);
-  assert.throws(() => unchanged(snapshot, 'snapshot', reader(snapshot, 'new-main')), /Main changed/);
+  assert.throws(() => unchanged(snapshot, 'snapshot', reader(snapshot, 'new-main')), MainChangedError);
+  assert.throws(() => unchanged(snapshot, 'snapshot', () => { throw Error('HTTP 403'); }), /HTTP 403/);
 });
 
 test('draft status write can fail and be retried without creating another draft', () => {
@@ -158,7 +159,7 @@ test('draft status write can fail and be retried without creating another draft'
 });
 
 import { parseSuggestion } from './public-catalog-intake.mjs';
-import { remainingSlots, manualMarker, retryRead, laneFor } from './catalog-delivery.mjs';
+import { retryRead, laneFor } from './catalog-delivery.mjs';
 
 test('#2671: None never confirms commercial rights, deployment or billing', () => {
   const {candidate} = publicCandidate(issue({'Provider and product':'Online Vocal Remover',
@@ -176,16 +177,6 @@ test('#2671: None never confirms commercial rights, deployment or billing', () =
   assert.deepEqual(parseSuggestion(issue({'Free allowance':'<tag>'}), today).invalid, ['Free allowance']);
 });
 
-test('manual drafts and blocked trusted deliveries do not occupy automatic slots', () => {
-  const trusted = {head:{ref:'catalog/add-example'}};
-  const manual = [{head:{ref:publicCatalogBranch(42)}}, {...trusted,body:manualMarker},
-    {...trusted,labels:[{name:'needs-review'}]}];
-  assert.deepEqual(remainingSlots(manual), {manual:0,automatic:3});
-  assert.deepEqual(remainingSlots([trusted, trusted, trusted, trusted]), {manual:3,automatic:0});
-  assert.deepEqual(remainingSlots([...manual, trusted]), {manual:0,automatic:2});
-  assert.equal(laneFor({plan:'ongoing',credit_card:'no',commercial_use:'yes'}),'automatic');
-});
-
 test('retry transient reads three times with backoff and fail fast for permission errors', () => {
   const waits = [];
   assert.throws(() => retryRead(() => { throw Error('HTTP 503'); }, ms => waits.push(ms)));
@@ -196,14 +187,19 @@ test('retry transient reads three times with backoff and fail fast for permissio
   assert.equal(retryRead(() => { if (!count++) throw Error('HTTP 429'); return 'ok'; }, () => {}), 'ok');
 });
 
-test('existing bot drafts with unknown card terms use manual slots before migration', () => {
-  const pr = {head:{ref:'catalog/add-example-free'}, user:{login:'eplus-bot'},
-    body:'Automated delivery from candidate issue #2687.'};
-  const item = publicCandidate(issue({'Credit card required':'check'}), today).candidate;
-  const read = n => {
-    assert.equal(n, '2687');
-    return {title:'[catalog-candidate] example-free', body:JSON.stringify(item)};
-  };
-  assert.deepEqual(remainingSlots([pr], read), {automatic:3,manual:2});
-  assert.deepEqual(remainingSlots([pr], () => ({})), {automatic:2,manual:3});
+test('#2720: unrelated public and trusted drafts never block a new suggestion', () => {
+  const {candidate} = publicCandidate(issue(), today);
+  const prs = Array.from({length: 8}, (_, i) => ({
+    number: i + 1, state: 'open', draft: true,
+    head: {ref: i < 4 ? publicCatalogBranch(i + 1) : 'catalog/add-service-' + i},
+  }));
+  const files = pr => [shard('service-' + pr.number)];
+  const read = pr => JSON.stringify({
+    id: 'service-' + pr.number, name: 'Service ' + pr.number,
+    pricing_url: 'https://service-' + pr.number + '.example/pricing',
+  });
+  assert.equal(pendingDuplicateOutcome(candidate, prs, files, read), 'clear');
+  // A duplicate beyond the former limit still blocks delivery.
+  assert.equal(pendingDuplicateOutcome(candidate, prs, pr =>
+    pr.number === 8 ? [shard(candidate.id)] : files(pr), read), 'duplicate');
 });

@@ -1,42 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { isCatalogDeliveryPR, isPublicCatalogPR } from './catalog-pr-coverage.mjs';
-import { parseCandidateIssue } from './catalog-issue-format.mjs';
 import { eligibleTrustedNewService } from './catalog-gated-auto-merge.mjs';
 
 export const manualMarker = '<!-- catalog:manual-review -->';
 export const laneFor = item => eligibleTrustedNewService(item, 'eplus-bot') ? 'automatic' : 'manual';
-
-// Scheduling only. This classification never grants permission to merge.
-// Older bot PRs predate the manual marker. Inspect their linked issue for
-// scheduling only. Keep unrecognized branches in the automatic count.
-function legacyManual(pr, readIssue) {
-  const match = /^Automated delivery from candidate issue #(\d+)\./.exec(pr.body || '');
-  if (!match || pr.user?.login !== 'eplus-bot') return false;
-  const issue = readIssue(match[1]);
-  try {
-    const item = parseCandidateIssue(issue.body);
-    return issue.title === '[catalog-candidate] ' + item.id &&
-      pr.head.ref === 'catalog/add-' + item.id && laneFor(item) === 'manual';
-  } catch { return false; }
-}
-
-function fetchIssue(n) {
-  const endpoint = 'repos/' + process.env.GITHUB_REPOSITORY + '/issues/' + n;
-  return retryRead(() => JSON.parse(execFileSync('gh', ['api', endpoint], {encoding:'utf8'})));
-}
-
-export function remainingSlots(prs, readIssue = fetchIssue) {
-  const slots = { automatic: 3, manual: 3 };
-  for (const pr of prs) {
-    if (!isCatalogDeliveryPR(pr)) continue;
-    const manual = isPublicCatalogPR(pr) || pr.body?.includes(manualMarker) ||
-      pr.labels?.some(label => label.name === 'needs-review' || label.name === 'do-not-merge') ||
-      legacyManual(pr, readIssue);
-    const lane = manual ? 'manual' : 'automatic';
-    slots[lane] = Math.max(0, slots[lane] - 1);
-  }
-  return slots;
-}
 
 // Never replay writes after an ambiguous HTTP response.
 export function retryRead(read, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)) {

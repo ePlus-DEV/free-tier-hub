@@ -38,7 +38,3 @@ export function isPublicCatalogPR(pr) {
   return /^catalog\/public-issue-[1-9]\d*$/.test(pr.head?.ref || '') ||
     String(pr.body || '').startsWith(publicCatalogPRBodyPrefix);
 }
-
-export function isCatalogDeliveryPR(pr) {
-  return pr.head?.ref?.startsWith('catalog/add-') || isPublicCatalogPR(pr);
-}
