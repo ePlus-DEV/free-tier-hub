@@ -14894,6 +14894,32 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "ip2location-io-free-plan",
+    "name": "IP2Location.io Free Plan",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "50,000 IP Geolocation API queries per month with a free API key; keyless access allows 1,000 queries per day, resetting at 00:00 UTC",
+    "watch_out": "Free API key requires registration. The free plan returns a limited set of data fields and requires visible attribution. Requests stop when the quota is reached, with no overage charges on the free plan. Unused monthly queries do not roll over.",
+    "pricing_url": "https://www.ip2location.io/pricing",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-29"
+  },
+  {
+    "id": "ip2location-lite-databases",
+    "name": "IP2Location LITE databases",
+    "category": "databases",
+    "plan": "ongoing",
+    "free_limit": "Free downloadable IP geolocation databases for unlimited local lookups, updated on the 1st and 15th of each month",
+    "watch_out": "Licensed under CC BY-SA 4.0, which requires attribution and applies ShareAlike to redistributed data or adaptations. Accuracy is lower than the commercial databases, and the user provides the storage and server. Updated twice a month.",
+    "pricing_url": "https://lite.ip2location.com/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "deployment_model": "local",
+    "last_checked": "2026-12-29"
+  },
+  {
     "id": "ipfs-cluster-self-hosted-pin-orchestration",
     "name": "IPFS Cluster Self-Hosted Pin Orchestration",
     "category": "storage",
@@ -16247,6 +16273,19 @@
     "commercial_use": "yes",
     "deployment_model": "cloud",
     "last_checked": "2026-11-23"
+  },
+  {
+    "id": "nocobase-community",
+    "name": "NocoBase Community",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free self-hosted Community edition for business application development with no user or app limits; includes the core app foundation, open-source applications and basic Studio workflows.",
+    "watch_out": "Hosting, AI models and third-party services are separately funded. Enterprise integrations and governance are paid. NocoBase 3 licence allows commercial client applications but requires branding and prohibits public competing AI development-platform SaaS and certain commercial-feature extensions.",
+    "pricing_url": "https://www.nocobase.com/pricing/",
+    "credit_card": "check",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
   },
   {
     "id": "nodepress-self-hosted-headless-cms",
