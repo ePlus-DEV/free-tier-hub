@@ -32,11 +32,11 @@ const status = (n, message) => {
 };
 const messages = {
   manual: 'Thanks for your suggestion! Updates, removals and corrections need a maintainer review; this issue stays open.',
-  incomplete: 'Thanks for your suggestion! Your evidence has been received. Automatic Draft PR preparation requires the structured fields in the current suggestion form (category, plan type, allowance, caveats, card, commercial use and date checked). A maintainer can also prepare a PR from this issue. It stays open.',
+  incomplete: 'Thanks for your suggestion! Your evidence has been received. Automatic PR creation requires the structured fields in the current suggestion form (category, plan type, allowance, caveats, card, commercial use and date checked). A maintainer can also prepare a PR from this issue. It stays open.',
   stale: 'Please recheck the official source and provide a date checked within the past seven days. This issue stays open.',
   invalid: 'Some structured fields are invalid. Please use plain text, a valid official HTTPS URL and the options in the current suggestion form. This issue stays open.',
   duplicate: 'This offer may overlap an existing catalog entry or PR. Maintainer review is required to avoid duplicates. This issue stays open.',
-  'pending-unavailable': 'The duplicate check could not read all pending catalog changes. No draft was created; this suggestion will be retried automatically.',
+  'pending-unavailable': 'The duplicate check could not read all pending catalog changes. No PR was created; this suggestion will be retried automatically.',
   branch: 'A delivery branch already exists with different content or history. Maintainer review is required; no branch was overwritten.',
 };
 
@@ -47,7 +47,7 @@ export function existingPublicDelivery(prs, repo, n) {
 }
 export function reconcilePublicStatus(n, url, writeStatus = status, warn = console.warn) {
   try {
-    writeStatus(n, 'Draft PR created: ' + url + '. Thanks for contributing! This issue stays open until the PR merges.');
+    writeStatus(n, 'PR created: ' + url + '. Thanks for contributing! This issue stays open until the PR merges.');
   } catch {
     // The PR is durable even when a comment write fails. Retry next scan.
     warn('Could not update status for public issue #' + n + '; will retry.');
@@ -186,10 +186,10 @@ function deliver(issue, openPRs, catalog, checkedMain) {
     }
   }
   if (!unchanged(issue, checkedMain)) return false;
-  const url = gh(['pr', 'create', '--repo', repo, '--draft', '--base', 'main', '--head', branch,
+  const url = gh(['pr', 'create', '--repo', repo, '--base', 'main', '--head', branch,
     '--title', 'catalog: review public suggestion #' + n,
     '--body', publicCatalogPRBodyPrefix + n + '.\n\nCloses #' + n +
-      '\n\nThis Draft PR contains contributor-reported data. Source claims, including the submitted date checked, must be independently verified by a maintainer before publication. CI checks schema and consistency only. This PR is excluded from trusted automatic merge.']);
+      '\n\nThis PR contains contributor-reported data. Source claims, including the submitted date checked, must be independently verified by a maintainer before publication. CI checks schema and consistency only. This PR is excluded from trusted automatic merge.']);
   reconcilePublicStatus(n, url);
   mark('pr-created');
   return true;

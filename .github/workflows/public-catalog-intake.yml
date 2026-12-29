@@ -52,7 +52,7 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           package-manager-cache: false
-      - name: Prepare public suggestion Draft PR
+      - name: Open public suggestion PR for review
         env:
           GH_TOKEN: ${{ secrets.EPLUS_BOT_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number || '' }}

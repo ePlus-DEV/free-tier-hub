@@ -83,7 +83,6 @@ test('both queue entry points check duplicate shards without limiting open PRs',
   assert.match(consumer, /proposedIds\.has\(id\)/);
   assert.match(consumer, /proposedIds\.has\(candidate\.id\)/);
   assert.match(candidate, /pending\.has\(candidate\.id\)/);
-  assert.match(candidate, /gh pr create --draft/);
   assert.doesNotMatch(candidate, /gh pr merge/);
   assert.match(consumer, /cron: '8,23,38,53 \* \* \* \*'/);
 });

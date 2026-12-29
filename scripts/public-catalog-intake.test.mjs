@@ -57,7 +57,7 @@ test('reject stale, malformed, duplicated or unsafe fields', () => {
   ]) assert.throws(() => publicCandidate(issue(patch), today));
 });
 
-test('public intake workflow uses trusted main, shared lock and Draft-only delivery', async () => {
+test('public intake opens a PR for review from trusted main under the shared lock', async () => {
   const fs = await import('node:fs');
   const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   const workflow = read('.github/workflows/public-catalog-intake.yml');
@@ -66,7 +66,8 @@ test('public intake workflow uses trusted main, shared lock and Draft-only deliv
   assert.match(workflow, /ref: main/);
   assert.match(workflow, /group: catalog-candidate-delivery/);
   assert.doesNotMatch(delivery, /remainingSlots|messages\.capacity|openPRs\.length/);
-  assert.match(delivery, /'--draft'/);
+  assert.match(delivery, /'pr', 'create', '--repo', repo, '--base', 'main', '--head', branch/);
+  assert.doesNotMatch(delivery, /--draft\b|['"]-d['"]/);
   assert.match(delivery, /candidateCollisions/);
   assert.match(delivery, /pendingDuplicateOutcome/);
   assert.doesNotMatch(delivery, /--force|pr', 'merge/);
@@ -144,7 +145,7 @@ test('an edited or closed issue is deferred, while stale main invalidates the wh
   assert.throws(() => unchanged(snapshot, 'snapshot', () => { throw Error('HTTP 403'); }), /HTTP 403/);
 });
 
-test('draft status write can fail and be retried without creating another draft', () => {
+test('PR status writes can be retried without creating another PR', () => {
   const repo = 'ePlus-DEV/free-tier-hub';
   const existing = {head:{ref:publicCatalogBranch(42),repo:{full_name:repo}},
     user:{login:'eplus-bot'},html_url:'https://github.com/ePlus-DEV/free-tier-hub/pull/100'};
@@ -156,6 +157,7 @@ test('draft status write can fail and be retried without creating another draft'
   reconcilePublicStatus(42, found.html_url, (n, message) => writes.push({n, message}));
   assert.equal(writes[0].n, 42);
   assert.ok(writes[0].message.includes(existing.html_url));
+  assert.doesNotMatch(writes[0].message, /draft/i);
 });
 
 import { parseSuggestion } from './public-catalog-intake.mjs';

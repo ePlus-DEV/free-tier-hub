@@ -89,6 +89,6 @@ The public site displays badges to help people compare, but these labels are **n
 2. Select the plan type **before** selecting deployment and eligibility; avoid category/name heuristics.
 3. Add `eligibility: existing-users-only` only to a genuinely ongoing grandfathered plan with official evidence; no new enum values without a coordinated schema/UI change.
 4. Update `watch_out` with what new and existing users can actually do. Update `last_checked` only if you reverified that listing.
-5. Make a reviewed Draft PR with sources, run `npm run catalog:sync`, `npm run verify`, `npm run build`, inspect UI on mobile and desktop. Do not bypass CI/protections or merge directly.
+5. Open a PR for review with sources, run `npm run catalog:sync`, `npm run verify`, `npm run build`, inspect UI on mobile and desktop. Do not bypass CI/protections or merge directly.
 
 The automated ten-field candidate Issue schema is intentionally unchanged; grandfathered eligibility is set only after maintainer source review in a catalog PR.
