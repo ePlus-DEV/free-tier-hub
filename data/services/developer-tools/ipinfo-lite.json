@@ -1,0 +1,13 @@
+{
+  "id": "ipinfo-lite",
+  "name": "IPinfo Lite",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Unlimited authenticated API requests for country-level IP geolocation and basic ASN information; no daily or monthly request cap.",
+  "watch_out": "Requires free account token; commercial use requires attribution. City-level geolocation, privacy detection and richer data require paid plans. Card requirement not explicitly confirmed.",
+  "pricing_url": "https://support.ipinfo.io/hc/en-us/articles/30792535492626-What-Is-the-Usage-Limit-for-the-Free-Plan",
+  "credit_card": "check",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "cloud"
+}
