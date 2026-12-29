@@ -1,0 +1,13 @@
+{
+  "id": "pgweb",
+  "name": "Pgweb",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free MIT-licensed PostgreSQL browser-based database explorer: SQL queries, CSV/JSON/XML exports, SSH tunnels and multiple database sessions; download the binary or use the Docker image.",
+  "watch_out": "Requires a PostgreSQL 9.6+ server and your own compute, network and security configuration; do not expose the database interface without access controls. Database and hosting costs are separate. Preserve MIT notices when redistributing.",
+  "pricing_url": "https://github.com/sosedoff/pgweb",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
