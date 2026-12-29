@@ -1,0 +1,13 @@
+{
+  "id": "pgadmin4",
+  "name": "pgAdmin 4",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free PostgreSQL administration client under the PostgreSQL license, available as a desktop application or self-hosted web interface.",
+  "watch_out": "Requires an existing PostgreSQL connection and local or server compute. Database hosting is not included.",
+  "pricing_url": "https://github.com/pgadmin-org/pgadmin4/blob/master/LICENSE/",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
