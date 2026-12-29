@@ -84,9 +84,7 @@ test('stale candidate remains in backlog but cannot be applied', () => {
 });
 
 
-// A merged PR frees queue capacity immediately; merely closing a PR does not.
-// This must not weaken the trusted-source and exact catalog PR capacity gates.
-test('backlog consumer refills queued Issues after a trusted main merge', () => {
+test('backlog consumer resumes queued Issues after a trusted main merge', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/catalog-backlog-consumer.yml'), 'utf8');
   assert.match(workflow, /pull_request:\s*\n\s*types: \[closed\]/);
   assert.match(workflow, /github\.event\.pull_request\.merged == true/);
@@ -100,7 +98,7 @@ test('backlog consumer refills queued Issues after a trusted main merge', () => 
   assert.match(verification, /npm run catalog:sync\s*\n\s*npm run verify/,
     'regenerate derived Markdown in the read-only runner before checking a newly merged catalog');
   assert.match(workflow, /cron: '8,23,38,53 \* \* \* \*'/);
-  assert.match(workflow, /slots\[lane\]--/);
+  assert.match(workflow, /proposedIds\.add\(id\)/);
   assert.match(workflow, /\['OWNER', 'MEMBER', 'COLLABORATOR'\]/);
   assert.match(workflow, /gh', \['workflow', 'run', 'catalog-candidate-queue\.yml'/);
   assert.match(workflow, /if \(prs\.some\(pr => pr\.head\?\.ref === branch\)\) continue/);
@@ -123,8 +121,9 @@ test('manual candidate queue uses trusted REST issue author association', () => 
   assert.match(workflow, /fs\.appendFileSync\(process\.env\.GITHUB_STEP_SUMMARY/);
   assert.match(workflow, /process\.env\.GITHUB_EVENT_NAME === 'workflow_dispatch'/);
   assert.match(workflow, /throw Error\('Manual delivery blocked: missing valid trusted deployment evidence comment'\)/);
-  assert.match(workflow, /if: steps\.capacity\.outputs\.available == 'true'/);
-  assert.match(workflow, /remainingSlots\(openPRs\)\[lane\]/);
+  assert.match(workflow, /if: steps\.coverage\.outputs\.available == 'true'/);
+  assert.ok(workflow.includes("FAILED: ${{ job.status == 'failure' }}"),
+    'step env must use job.status because GitHub rejects failure() outside an if condition');
 });
 
 test('candidate delivery validates the committed service before branch push', () => {
@@ -160,7 +159,6 @@ test('candidate delivery validates the committed service before branch push', ()
     'candidate PR must stage service shards only, never the generated aggregate');
   assert.doesNotMatch(delivery, /git add data\/services\.json/,
     'generated compatibility aggregate must not be committed in service-addition PRs');
-  assert.match(workflow, /remainingSlots\(openPRs\)\[lane\]/);
 });
 
 test('candidate schema accepts reviewed deployment metadata without rewriting legacy input', () => {
@@ -207,8 +205,6 @@ test('verified catalog delivery creates draft PRs that require review before mer
     'require trusted deployment evidence before delivery');
   assert.match(queue, /npm run verify/,
     'verify catalog changes before opening the PR');
-  assert.match(queue, /remainingSlots\(openPRs\)\[lane\]/,
-    'retain the three-open-catalog-PR delivery capacity');
   assert.match(approve, /Draft PR is awaiting review; auto-merge skipped/,
     'draft candidate PRs must not be auto-merged');
   assert.match(approve, /\[\[ "\$BRANCH" == catalog\/add-\* \]\]/,
@@ -249,7 +245,7 @@ test('backlog consumer projects each paginated GitHub response without unsupport
   assert.match(workflow, /raw\.split\(/, 'parse each compact JSON page separately');
   assert.match(workflow, /flatMap\(\(line, index\) =>/, 'combine paginated arrays');
   assert.match(workflow, /Array\.isArray\(page\)/, 'reject malformed API pages');
-  assert.match(workflow, /map\(\{number, state, head:/, 'open PR coverage still needs state and number');
+  assert.match(workflow, /map\(\{number, state\}\)/, 'open PR coverage still needs state and number');
   assert.match(workflow, /map\(\{filename, previous_filename\}\)/, 'preserve rename deduplication');
   assert.match(workflow, /select\(\.title \| startswith/, 'only retain relevant candidate issue bodies');
   assert.match(workflow, /map\(\{head: \{ref: \.head\.ref\}\}\)/,

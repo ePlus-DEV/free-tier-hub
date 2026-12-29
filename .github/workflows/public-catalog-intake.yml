@@ -21,7 +21,7 @@ permissions:
   issues: read
   pull-requests: read
 
-# Serialize all catalog writes. Manual and automatic PRs have separate limits.
+# Serialize duplicate checks and catalog writes with trusted delivery.
 concurrency:
   group: catalog-candidate-delivery
   queue: max

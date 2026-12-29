@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadServices, serviceFile, writeService } from './catalog-source.mjs';
 import { validateData } from './catalog.mjs';
-import { remainingSlots, retryRead, setStatus } from './catalog-delivery.mjs';
+import { retryRead, setStatus } from './catalog-delivery.mjs';
 import { candidateCollisions, confirmedCatalogDuplicate } from './catalog-dedup.mjs';
 import { isPublicSuggestion, pendingDuplicateOutcome, parseSuggestion } from './public-catalog-intake.mjs';
 
@@ -37,7 +37,6 @@ const messages = {
   invalid: 'Some structured fields are invalid. Please use plain text, a valid official HTTPS URL and the options in the current suggestion form. This issue stays open.',
   duplicate: 'This offer may overlap an existing catalog entry or PR. Maintainer review is required to avoid duplicates. This issue stays open.',
   'pending-unavailable': 'The duplicate check could not read all pending catalog changes. No draft was created; this suggestion will be retried automatically.',
-  capacity: 'The catalog currently has three active manual review PRs. This suggestion is queued for an automatic retry; it stays open.',
   branch: 'A delivery branch already exists with different content or history. Maintainer review is required; no branch was overwritten.',
 };
 
@@ -57,9 +56,11 @@ export function reconcilePublicStatus(n, url, writeStatus = status, warn = conso
 function same(a, b) {
   return JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 }
+export class MainChangedError extends Error {}
+
 export function unchanged(issue, checkedMain, read = api) {
   if (read('git/ref/heads/main').object.sha !== checkedMain)
-    throw Error('Main changed; retry with a fresh catalog snapshot');
+    throw new MainChangedError('Main changed; retry with a fresh catalog snapshot');
   const live = read('issues/' + issue.number);
   if (isPublicSuggestion(live) && live.title === issue.title && live.body === issue.body) return true;
   console.log('Public issue #' + issue.number + ' changed; defer this issue.');
@@ -147,9 +148,6 @@ function deliver(issue, openPRs, catalog, checkedMain) {
   if (catalog.some(item => item.id === candidate.id) || candidateCollisions(candidate, catalog).length) {
     return report('needs-review', messages.duplicate);
   }
-  if (!remainingSlots(openPRs).manual) {
-    return report('queued', messages.capacity);
-  }
   const pending = pendingDuplicateOutcome(candidate, openPRs,
     pr => paged('pulls/' + pr.number + '/files?per_page=100'), readPendingText);
   if (pending !== 'clear') {
@@ -215,6 +213,13 @@ function run() {
         openPRs = refreshed;
       }
     } catch (error) {
+      // A concurrent merge invalidates all remaining duplicate checks.
+      // The next intake run starts on fresh main and can reuse an identical branch.
+      if (error instanceof MainChangedError) {
+        console.log('::notice::Main changed during intake of #' + issue.number + '. Retrying on the next scan.');
+        setStatus(issue.number, 'queued');
+        break;
+      }
       setStatus(issue.number, 'automation-failed');
       console.error('Public intake failed for #' + issue.number, error.message);
       process.exitCode = 1;

@@ -69,7 +69,7 @@ test('a failed or incomplete PR file lookup fails closed, not as permission to d
   }), /GitHub API request failed/);
 });
 
-test('both queue entry points consult changed shards, retain human review and 3-PR cap', () => {
+test('both queue entry points check duplicate shards without limiting open PRs', () => {
   const consumer = fs.readFileSync(
     path.join(ROOT, '.github/workflows/catalog-backlog-consumer.yml'), 'utf8');
   const candidate = fs.readFileSync(
@@ -77,13 +77,12 @@ test('both queue entry points consult changed shards, retain human review and 3-
   for (const workflow of [consumer, candidate]) {
     assert.match(workflow, /proposedServiceIds\(openPRs, pr =>/);
     assert.match(workflow, /pulls\/.*\/files\?per_page=100/);
+    assert.doesNotMatch(workflow, /remainingSlots|slots\[|openPRs\.length/);
     assert.match(workflow, /catalog-pr-coverage\.mjs/);
   }
   assert.match(consumer, /proposedIds\.has\(id\)/);
   assert.match(consumer, /proposedIds\.has\(candidate\.id\)/);
-  assert.match(consumer, /slots\[lane\]--/);
   assert.match(candidate, /pending\.has\(candidate\.id\)/);
-  assert.match(candidate, /remainingSlots\(openPRs\)\[lane\]/);
   assert.match(candidate, /gh pr create --draft/);
   assert.doesNotMatch(candidate, /gh pr merge/);
   assert.match(consumer, /cron: '8,23,38,53 \* \* \* \*'/);

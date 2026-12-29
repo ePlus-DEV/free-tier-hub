@@ -2,7 +2,7 @@ name: Consume reviewed catalog backlog
 
 on:
   workflow_dispatch:
-  # Refill available slots when a trusted PR merges into main.
+  # Recheck pending candidates when a trusted PR merges into main.
   pull_request:
     types: [closed]
   schedule:
@@ -42,7 +42,7 @@ jobs:
           npm run catalog:sync
           npm run verify
           npm run catalog:backlog -- --list
-      - name: Resume or open eligible candidates in free slots
+      - name: Resume or open eligible candidates
         env:
           GH_TOKEN: ${{ secrets.EPLUS_BOT_TOKEN }}
         run: |
@@ -55,7 +55,7 @@ jobs:
           import { validateCandidate } from './scripts/catalog.mjs';
           import { renderCandidateIssue, parseCandidateIssue } from './scripts/catalog-issue-format.mjs';
           import { resolveCandidateDeployment } from './scripts/candidate-deployment.mjs';
-          import { remainingSlots, laneFor, retryRead } from './scripts/catalog-delivery.mjs';
+          import { retryRead } from './scripts/catalog-delivery.mjs';
           import { proposedServiceIds } from './scripts/catalog-pr-coverage.mjs';
           import { candidateCollisions, dedupMessage } from './scripts/catalog-dedup.mjs';
 
@@ -81,18 +81,13 @@ jobs:
             });
           };
           const openPRs = api('pulls?state=open&per_page=100',
-            'map({number, state, head: {ref: .head.ref}, body, labels, user: {login: .user.login}})');
+            'map({number, state})');
           // Do not deliver the same service while ANY open PR (including a
           // maintainer batch PR with a non-catalog/add branch) already changes
           // its canonical shard. Fail closed if changed-file lookup fails.
           const proposedIds = proposedServiceIds(openPRs, pr =>
             api('pulls/' + pr.number + '/files?per_page=100',
               'map({filename, previous_filename})'));
-          const slots = remainingSlots(openPRs);
-          if (!slots.automatic && !slots.manual) {
-            console.log('Both delivery queues are full.');
-            process.exit(0);
-          }
           const issues = api('issues?state=all&per_page=100',
             'map(select(.title | startswith("[catalog-candidate] ")) | ' +
             '{number, state, title, body, author_association, pull_request})');
@@ -102,8 +97,8 @@ jobs:
           const catalog = loadServices();
           const catalogIds = new Set(catalog.map(service => service.id));
 
-          // Resume the oldest trusted Issue skipped by the PR limit before opening
-          // a new one. Existing or closed PR branches are never regenerated.
+          // Resume trusted Issues oldest first before opening new ones.
+          // Existing or closed PR branches are never regenerated.
           for (const issue of issues.filter(item => item.state === 'open' &&
               !item.pull_request && item.title?.startsWith('[catalog-candidate] '))
               .sort((a, b) => a.number - b.number)) {
@@ -126,7 +121,6 @@ jobs:
             let candidate;
             try { candidate = parseCandidateIssue(issue.body || ''); } catch { continue; }
             if (candidate?.id !== id || catalogIds.has(id) || !fresh(candidate)) continue;
-            if (!slots[laneFor(candidate)]) continue;
             const matches = candidateCollisions(candidate, catalog);
             if (matches.length) {
               console.log('Queued Issue needs duplicate review: ' + dedupMessage(candidate,matches));
@@ -149,15 +143,11 @@ jobs:
               console.log('Skipping Issue #' + issue.number + ': no trusted deployment evidence');
               continue;
             }
-            const lane = laneFor(resolved);
-            if (!slots[lane]) continue;
             execFileSync('gh', ['workflow', 'run', 'catalog-candidate-queue.yml',
               '--repo', repo, '--ref', 'main', '-f', 'issue_number=' + issue.number],
               { stdio: 'inherit' });
             console.log('Resumed queued candidate Issue #' + issue.number);
             proposedIds.add(id);
-            slots[lane]--;
-            if (!slots.automatic && !slots.manual) process.exit(0);
           }
 
           const eligible = new Set(listCandidates());
@@ -166,7 +156,7 @@ jobs:
             process.exit(0);
           }
           for (const candidate of loadCandidates()) {
-            if (!eligible.has(candidate.id) || !slots[laneFor(candidate)]) continue;
+            if (!eligible.has(candidate.id)) continue;
             const matches = candidateCollisions(candidate, catalog);
             if (matches.length) {
               console.log('Backlog candidate needs duplicate review: ' + dedupMessage(candidate,matches));
@@ -202,8 +192,6 @@ jobs:
               { encoding: 'utf8' }
             ).trim();
             console.log('Created ' + issueUrl + '; catalog-candidate-queue handles PR delivery.');
-            slots[laneFor(candidate)]--;
-            if (!slots.automatic && !slots.manual) process.exit(0);
           }
           console.log('No further safely actionable backlog candidate after Issue/PR/branch deduplication.');
           NODE

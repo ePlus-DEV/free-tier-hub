@@ -17,7 +17,7 @@ permissions:
   pull-requests: write
   issues: write
 
-# Serialize delivery capacity decisions across candidate issues without dropping
+# Serialize duplicate checks and catalog writes without dropping
 # pending issue/evidence events. Canonical Issues remain recoverable by backlog.
 concurrency:
   group: catalog-candidate-delivery
@@ -203,15 +203,15 @@ jobs:
             'id=' + candidate.id + '\nbranch=catalog/add-' + candidate.id + '\n');
           NODE
 
-      - name: Enforce active catalog PR limit
+      - name: Check for existing PRs and pending service changes
         if: steps.deployment.outputs.ready == 'true'
-        id: capacity
+        id: coverage
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
-          import { remainingSlots, laneFor, manualMarker, retryRead } from './scripts/catalog-delivery.mjs';
+          import { laneFor, manualMarker, retryRead } from './scripts/catalog-delivery.mjs';
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
           import { proposedServiceIds } from './scripts/catalog-pr-coverage.mjs';
@@ -229,11 +229,6 @@ jobs:
           }
           const lane = laneFor(candidate);
           fs.appendFileSync(process.env.GITHUB_OUTPUT, 'marker=' + (lane === 'manual' ? manualMarker : '') + '\n');
-          if (!remainingSlots(openPRs)[lane]) {
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'available=false\n');
-            console.log('::notice::No free slots in ' + lane + ' queue');
-            process.exit(0);
-          }
           const pending = proposedServiceIds(openPRs, pr =>
             api('pulls/' + pr.number + '/files?per_page=100'));
           const alreadyCovered = pending.has(candidate.id);
@@ -246,7 +241,7 @@ jobs:
           NODE
 
       - name: Update source data
-        if: steps.capacity.outputs.available == 'true'
+        if: steps.coverage.outputs.available == 'true'
         run: |
           set -euo pipefail
           node --input-type=module <<'NODE'
@@ -260,7 +255,7 @@ jobs:
           NODE
 
       - name: Generate and validate
-        if: steps.capacity.outputs.available == 'true'
+        if: steps.coverage.outputs.available == 'true'
         run: |
           set -euo pipefail
           npm run catalog:sync
@@ -268,7 +263,7 @@ jobs:
           git diff --check
 
       - name: Prepare delivery branch and commit
-        if: steps.capacity.outputs.available == 'true'
+        if: steps.coverage.outputs.available == 'true'
         env:
           DELIVERY_BRANCH: ${{ steps.candidate.outputs.branch }}
           SERVICE_ID: ${{ steps.candidate.outputs.id }}
@@ -317,7 +312,7 @@ jobs:
       # Candidate PRs start Draft. The separate event-driven gate may publish
       # only trusted, verified OSS candidates after both exact-head CI runs pass.
       - name: Open or reuse PR
-        if: steps.capacity.outputs.available == 'true'
+        if: steps.coverage.outputs.available == 'true'
         id: pr
         env:
           GH_TOKEN: ${{ secrets.EPLUS_BOT_TOKEN }}
@@ -327,13 +322,13 @@ jobs:
           set -euo pipefail
           url="$(gh pr list --state open --head "$DELIVERY_BRANCH" --json url --jq '.[0].url // empty')"
           if [ -z "$url" ]; then
-            url="$(gh pr create --draft --base main --head "$DELIVERY_BRANCH" --title "catalog: add ${SERVICE_ID//-/ }" --body "Automated delivery from candidate issue #${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}. Catalog generation and validation passed before opening this PR. ${{ steps.capacity.outputs.marker }}")"
+            url="$(gh pr create --draft --base main --head "$DELIVERY_BRANCH" --title "catalog: add ${SERVICE_ID//-/ }" --body "Automated delivery from candidate issue #${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}. Catalog generation and validation passed before opening this PR. ${{ steps.coverage.outputs.marker }}")"
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Draft PR: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Link delivery PR to issue
-        if: steps.capacity.outputs.available == 'true'
+        if: steps.coverage.outputs.available == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ steps.pr.outputs.url }}
@@ -350,8 +345,8 @@ jobs:
           IDENTITY: ${{ steps.identity.outputs.outcome }}
           READY: ${{ steps.deployment.outputs.ready }}
           PR_URL: ${{ steps.pr.outputs.url }}
-          FAILED: ${{ failure() }}
-          EXISTING: ${{ steps.capacity.outputs.existing }}
+          FAILED: ${{ job.status == 'failure' }}
+          EXISTING: ${{ steps.coverage.outputs.existing }}
         run: |
           node --input-type=module <<'NODE'
           import { setStatus } from './scripts/catalog-delivery.mjs';
