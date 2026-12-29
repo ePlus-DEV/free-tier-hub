@@ -160,7 +160,7 @@ test('PR status writes can be retried without creating another PR', () => {
   assert.doesNotMatch(writes[0].message, /draft/i);
 });
 
-import { parseSuggestion } from './public-catalog-intake.mjs';
+import { latestSubmitterReply, parseSuggestion } from './public-catalog-intake.mjs';
 import { retryRead, laneFor } from './catalog-delivery.mjs';
 
 test('#2671: None never confirms commercial rights, deployment or billing', () => {
@@ -204,4 +204,47 @@ test('#2720: unrelated public and trusted drafts never block a new suggestion', 
   // A duplicate beyond the former limit still blocks delivery.
   assert.equal(pendingDuplicateOutcome(candidate, prs, pr =>
     pr.number === 8 ? [shard(candidate.id)] : files(pr), read), 'duplicate');
+});
+
+const legacy = () => issue({}, {
+  user: {id: 17, login: 'author'},
+  body: issue().body.split('### Catalog category')[0].trim(),
+});
+const details = Object.entries(fields).slice(5).map(([label, value]) => label + ': ' + value).join('\n');
+
+test('old forms accept explicit offer fields in evidence or one submitter reply', () => {
+  const old = legacy();
+  const expected = parseSuggestion(issue(), today);
+  assert.deepEqual(parseSuggestion({...old, body: old.body + '\n' + details}, today), expected);
+  assert.deepEqual(parseSuggestion(old, today, details), expected);
+  assert.equal(parseSuggestion(old, today, 'All plans are free today.').outcome, 'incomplete');
+  assert.equal(parseSuggestion(old, today, details.replace(today, '2026-12-10')).outcome, 'stale');
+  assert.equal(parseSuggestion(old, today, details.replace('One VM', '<img>')).outcome, 'invalid');
+  assert.equal(parseSuggestion(old, today, details + '\nPlan type: limited-duration').outcome, 'conflict');
+  const withPlan = {...old, body: old.body + '\n### Plan type\nlimited-duration'};
+  assert.equal(parseSuggestion(withPlan, today, details).outcome, 'conflict');
+  const forged = details + '\nProvider and product: Other\nOfficial pricing or documentation URL: https://other.example';
+  assert.deepEqual(parseSuggestion(old, today, forged), expected);
+  assert.equal(parseSuggestion(issue({Request:'Remove discontinued free tier'}), today, details).outcome, 'manual');
+});
+
+test('reply selection uses the original submitter ID and rejects stale snapshots', () => {
+  const old = legacy();
+  const reply = {id: 45, user: old.user, body: details};
+  const comments = [{...reply, id: 44}, reply, {...reply, id: 46, user: {id: 18, login: 'author'}}];
+  assert.equal(latestSubmitterReply(old, comments), reply);
+  assert.equal(latestSubmitterReply(old, [comments[2]]), undefined);
+  assert.equal(latestSubmitterReply({...old, user: undefined}, comments), undefined);
+  const read = endpoint => endpoint.startsWith('git/') ? {object:{sha:'main'}} : old;
+  assert.equal(unchanged(old, 'main', read, reply, () => reply), true);
+  for (const current of [undefined, {...reply, id: 47}, {...reply, body:'Withdrawn'}])
+    assert.equal(unchanged(old, 'main', read, reply, () => current), false);
+});
+
+test('paid-only reports require review and a new confirmation label invalidates pending delivery', () => {
+  const paid = issue({'Plan type':'None', 'Free allowance':'None - all searches are paid'});
+  assert.equal(parseSuggestion(paid, today).outcome, 'paid-review');
+  const labeled = {...paid, labels:[{name:'confirmed-no-free-tier'}]};
+  assert.equal(unchanged(paid, 'main', path => path.startsWith('git/') ? {object:{sha:'main'}} : labeled), false);
+  assert.equal(unchanged(labeled, 'main', path => path.startsWith('git/') ? {object:{sha:'main'}} : paid), false);
 });

@@ -7,7 +7,7 @@ import { loadServices, serviceFile, writeService } from './catalog-source.mjs';
 import { validateData } from './catalog.mjs';
 import { retryRead, setStatus } from './catalog-delivery.mjs';
 import { candidateCollisions, confirmedCatalogDuplicate } from './catalog-dedup.mjs';
-import { isPublicSuggestion, pendingDuplicateOutcome, parseSuggestion } from './public-catalog-intake.mjs';
+import { isPublicSuggestion, latestSubmitterReply, pendingDuplicateOutcome, parseSuggestion } from './public-catalog-intake.mjs';
 
 const repo = process.env.GITHUB_REPOSITORY;
 const number = process.env.ISSUE_NUMBER || '';
@@ -31,6 +31,8 @@ const status = (n, message) => {
     '-f', 'body=' + body]);
 };
 const messages = {
+  'paid-review': 'This suggestion reports no free allowance. A maintainer will check the official source before closing it. If a free offer exists, please update the original issue with its terms.',
+  conflict: 'The form and follow-up contain conflicting terms. Please reconcile the original fields before review.',
   manual: 'Thanks for your suggestion! Updates, removals and corrections need a maintainer review; this issue stays open.',
   incomplete: 'Thanks for your suggestion! Your evidence has been received. Automatic PR creation requires the structured fields in the current suggestion form (category, plan type, allowance, caveats, card, commercial use and date checked). A maintainer can also prepare a PR from this issue. It stays open.',
   stale: 'Please recheck the official source and provide a date checked within the past seven days. This issue stays open.',
@@ -58,11 +60,18 @@ function same(a, b) {
 }
 export class MainChangedError extends Error {}
 
-export function unchanged(issue, checkedMain, read = api) {
+const submitterReply = issue => latestSubmitterReply(issue, paged('issues/' + issue.number + '/comments?per_page=100'));
+
+export function unchanged(issue, checkedMain, read = api, reply, readReply = submitterReply) {
   if (read('git/ref/heads/main').object.sha !== checkedMain)
     throw new MainChangedError('Main changed; retry with a fresh catalog snapshot');
   const live = read('issues/' + issue.number);
-  if (isPublicSuggestion(live) && live.title === issue.title && live.body === issue.body) return true;
+  if (isPublicSuggestion(live) && live.title === issue.title && live.body === issue.body &&
+      isConfirmedPaid(live) === isConfirmedPaid(issue)) {
+    if (!reply) return true;
+    const current = readReply(live);
+    if (current && current.id === reply.id && current.body === reply.body) return true;
+  }
   console.log('Public issue #' + issue.number + ' changed; defer this issue.');
   return false;
 }
@@ -112,20 +121,26 @@ function deliver(issue, openPRs, catalog, checkedMain) {
     if (latest.body === issue.body && isConfirmedPaid(latest) && unchanged(issue, checkedMain)) {
       gh(['api', '--method', 'PATCH', 'repos/' + repo + '/issues/' + n,
         '-f', 'state=closed', '-f', 'state_reason=not_planned']);
+      setStatus(n, null, latest.labels);
     }
     return false;
   }
-  const result = parseSuggestion(issue);
+  let result = parseSuggestion(issue);
+  let reply;
+  if (issue.comments && ['incomplete', 'stale', 'invalid'].includes(result.outcome)) {
+    reply = submitterReply(issue);
+    if (reply && result.outcome === 'incomplete') result = parseSuggestion(issue, undefined, reply.body);
+  }
   if (result.outcome !== 'candidate') {
-    if (result.outcome === 'manual') return report('needs-review', messages.manual);
+    if (['manual', 'conflict', 'paid-review'].includes(result.outcome))
+      return report('needs-review', messages[result.outcome]);
     const fields = result.missing || result.invalid;
-    const message = fields?.length ? 'Please edit the original issue to complete or correct these fields: ' +
-      fields.join(', ') + '. The form will be checked again automatically.' : messages[result.outcome];
-    // Replies can contain new evidence, but never replace structured fields.
-    const reply = issue.comments && paged('issues/' + n + '/comments?per_page=100')
-      .some(c => c.user?.login === issue.user?.login && c.user?.login !== 'eplus-bot');
+    const hint = result.missing ? ' You can also supply missing offer details in a single reply, one field per line (for example, `Plan type: limited-duration`). Include the actual date checked as YYYY-MM-DD. Edit the original form for provider, URL or evidence changes.' : '';
+    const message = fields?.length ? 'Please complete or correct these fields in the original issue: ' +
+      fields.join(', ') + '.' + hint + ' The form will be checked again automatically.' : messages[result.outcome];
     return report(reply ? 'needs-review' : 'needs-info', message);
   }
+  const stillCurrent = () => unchanged(issue, checkedMain, api, reply);
   const candidate = result.candidate;
   const branch = publicCatalogBranch(n);
   // Never reopen or replace a deliberately closed historical delivery PR.
@@ -137,9 +152,9 @@ function deliver(issue, openPRs, catalog, checkedMain) {
   const duplicate = confirmedCatalogDuplicate(candidate, catalog);
   if (duplicate && duplicate.id === candidate.id &&
       !candidateCollisions(candidate, catalog).length) {
-    if (!unchanged(issue, checkedMain)) return false;
+    if (!stillCurrent()) return false;
     report('duplicate', 'Already listed: https://github.com/' + repo + '/blob/main/' + serviceFile(duplicate));
-    if (unchanged(issue, checkedMain)) {
+    if (stillCurrent()) {
       gh(['api', '--method', 'PATCH', 'repos/' + repo + '/issues/' + n,
         '-f', 'state=closed', '-f', 'state_reason=duplicate']);
     }
@@ -154,7 +169,7 @@ function deliver(issue, openPRs, catalog, checkedMain) {
     return report(pending === 'duplicate' ? 'needs-review' : 'automation-failed', messages[pending]);
   }
   validateData([...catalog, candidate]);
-  if (!unchanged(issue, checkedMain)) return false;
+  if (!stillCurrent()) return false;
   const shard = serviceFile(candidate);
   // Recover an interrupted push only when the existing branch contains the
   // identical single canonical shard; never force-push or rewrite anything.
@@ -178,14 +193,14 @@ function deliver(issue, openPRs, catalog, checkedMain) {
       execFileSync('npm', ['run', 'catalog:sync'], { stdio: 'inherit' });
       execFileSync('npm', ['run', 'verify'], { stdio: 'inherit' });
       git(['show', '--format=', '--check', 'HEAD']);
-      if (!unchanged(issue, checkedMain)) return false;
+      if (!stillCurrent()) return false;
       git(['push', 'origin', 'HEAD:refs/heads/' + branch]);
     } finally {
       // Continue on the original snapshot, not the candidate checkout, if deferred.
       git(['switch', '--discard-changes', '--detach', checkedMain]);
     }
   }
-  if (!unchanged(issue, checkedMain)) return false;
+  if (!stillCurrent()) return false;
   const url = gh(['pr', 'create', '--repo', repo, '--base', 'main', '--head', branch,
     '--title', 'catalog: review public suggestion #' + n,
     '--body', publicCatalogPRBodyPrefix + n + '.\n\nCloses #' + n +
