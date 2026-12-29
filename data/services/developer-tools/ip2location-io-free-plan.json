@@ -1,0 +1,13 @@
+{
+  "id": "ip2location-io-free-plan",
+  "name": "IP2Location.io Free Plan",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "50,000 IP Geolocation API queries per month with a free API key; keyless access allows 1,000 queries per day, resetting at 00:00 UTC",
+  "watch_out": "Free API key requires registration. The free plan returns a limited set of data fields and requires visible attribution. Requests stop when the quota is reached, with no overage charges on the free plan. Unused monthly queries do not roll over.",
+  "pricing_url": "https://www.ip2location.io/pricing",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-29"
+}
