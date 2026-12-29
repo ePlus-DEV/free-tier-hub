@@ -1,0 +1,13 @@
+{
+  "id": "online-vocal-remover",
+  "name": "Online Vocal Remover",
+  "category": "ai-ml",
+  "plan": "ongoing",
+  "free_limit": "Free: upload up to 50 MB, preview both stems; download requires sign-in",
+  "watch_out": "Free preview only; download requires sign-in; paid plans add credits and batch exports",
+  "pricing_url": "https://onlinevocalremover.com/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-27"
+}
