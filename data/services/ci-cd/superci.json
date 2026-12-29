@@ -1,0 +1,13 @@
+{
+  "id": "superci",
+  "name": "SuperCI",
+  "category": "ci-cd",
+  "plan": "ongoing",
+  "free_limit": "Free self-hosted routing for GitHub Actions and GitLab CI, with no software usage cap or expiry. Connected providers’ free allowances reset monthly.",
+  "watch_out": "Bring your own infrastructure and provider accounts. Some require a card or deposit. Cloud charges and overages can apply. Eligibility, job size and workload affect available minutes.",
+  "pricing_url": "https://superci.dev/free-minutes",
+  "credit_card": "check",
+  "commercial_use": "yes",
+  "deployment_model": "self-hosted",
+  "last_checked": "2026-12-29"
+}
