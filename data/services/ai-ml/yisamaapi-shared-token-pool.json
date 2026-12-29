@@ -1,0 +1,13 @@
+{
+  "id": "yisamaapi-shared-token-pool",
+  "name": "YisamaAPI Shared Token Pool",
+  "category": "ai-ml",
+  "plan": "ongoing",
+  "free_limit": "10 million tokens per day shared across all users of eligible models in the free API group. The pool resets at midnight Asia/Shanghai.",
+  "watch_out": "Requires an account and API key. The pool is first come, first served and can run out before reset. No individual quota is guaranteed. Check the selected model and group before calling the API because paid groups are metered separately.",
+  "pricing_url": "https://api.yisama.asia/pricing",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-29"
+}
