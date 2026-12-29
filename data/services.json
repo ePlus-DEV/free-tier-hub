@@ -15349,6 +15349,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "lima",
+    "name": "Lima",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free Apache-2.0 Linux virtual machine manager with container-oriented workflows, local VM provisioning and templates.",
+    "watch_out": "Uses the user's compute, storage and supported virtualization backend; not a hosted VM allocation.",
+    "pricing_url": "https://github.com/lima-vm/lima/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "local"
+  },
+  {
     "id": "limesurvey-community-self-hosted",
     "name": "LimeSurvey Community Edition Self-Hosted",
     "category": "forms-surveys",
@@ -16874,6 +16887,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "pgadmin4",
+    "name": "pgAdmin 4",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free PostgreSQL administration client under the PostgreSQL license, available as a desktop application or self-hosted web interface.",
+    "watch_out": "Requires an existing PostgreSQL connection and local or server compute. Database hosting is not included.",
+    "pricing_url": "https://github.com/pgadmin-org/pgadmin4/blob/master/LICENSE/",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "self-hosted"
+  },
+  {
     "id": "pgweb",
     "name": "Pgweb",
     "category": "developer-tools",
@@ -18212,6 +18238,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-07",
     "deployment_model": "self-hosted"
+  },
+  {
+    "id": "tilt-dev",
+    "name": "Tilt",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "Free Apache-2.0 toolkit for local microservice development, file watching, container builds and Kubernetes or Compose deployment.",
+    "watch_out": "Development environment and dependencies must be supplied by the user; no managed Kubernetes resources included.",
+    "pricing_url": "https://github.com/tilt-dev/tilt",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "local"
   },
   {
     "id": "timon-free",
