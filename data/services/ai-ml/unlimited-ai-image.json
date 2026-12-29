@@ -1,0 +1,13 @@
+{
+  "id": "unlimited-ai-image",
+  "name": "Unlimited AI Image",
+  "category": "ai-ml",
+  "plan": "ongoing",
+  "free_limit": "Ongoing free browser-based text-to-image generation with no login or credit card required (fair-use rate limits apply)",
+  "watch_out": "Provider-hosted web app with no API key required; check site terms for commercial use and current rate limits",
+  "pricing_url": "https://unlimitedaiimage.com/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-29"
+}
