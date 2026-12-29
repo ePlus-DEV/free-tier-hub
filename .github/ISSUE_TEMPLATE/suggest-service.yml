@@ -49,7 +49,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For a new service, complete the fields below to automatically prepare a Draft PR. For corrections or removals, leave them blank as appropriate. Draft PRs require independent source review.
+        For a new service, complete the fields below to automatically open a PR for review. For corrections or removals, leave them blank as appropriate. Public suggestions require independent source review.
   - type: dropdown
     id: category
     attributes:

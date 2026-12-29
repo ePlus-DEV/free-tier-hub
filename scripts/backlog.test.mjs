@@ -194,13 +194,13 @@ test('candidate Issue intake and conflict recovery share deployment-aware valida
   }
 });
 
-test('verified catalog delivery creates draft PRs that require review before merging', () => {
+test('trusted candidates open ready for review and keep the merge checks', () => {
   const queue = fs.readFileSync(path.join(ROOT, '.github/workflows/catalog-candidate-queue.yml'), 'utf8');
   const approve = fs.readFileSync(path.join(ROOT, '.github/workflows/pr-auto-approve.yml'), 'utf8');
-  assert.match(queue, /gh pr create --draft --base main --head/,
-    'bot catalog PRs must remain Draft until a reviewer marks them ready');
-  assert.doesNotMatch(queue, /gh pr create --base main --head/,
-    'the candidate workflow must not open ready-to-merge PRs');
+  assert.match(queue, /gh pr create --base main --head/);
+  assert.doesNotMatch(queue, /--draft\b|gh pr create[^\n]*\s-d\b/);
+  assert.ok(queue.includes("lane === 'manual' ? manualMarker : ''"));
+  assert.ok(queue.includes('steps.coverage.outputs.marker'));
   assert.match(queue, /resolveCandidateDeployment\(original, comments\)/,
     'require trusted deployment evidence before delivery');
   assert.match(queue, /npm run verify/,

@@ -163,7 +163,7 @@ jobs:
           const candidate = resolveCandidateDeployment(original, comments);
           if (!candidate) {
             console.log('::notice::Waiting for trusted deployment evidence comment; no branch or PR created');
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 'No Draft PR: missing valid trusted deployment evidence comment. Add a trusted JSON or formatted deployment evidence comment and retry.\n');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 'No PR: missing valid trusted deployment evidence comment. Add a trusted JSON or formatted deployment evidence comment and retry.\n');
             if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
               throw Error('Manual delivery blocked: missing valid trusted deployment evidence comment');
             }
@@ -309,8 +309,8 @@ jobs:
           git config --local --unset-all http.https://github.com/.extraheader || true
           git -c credential.helper= push "https://x-access-token:$BOT_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$DELIVERY_BRANCH"
 
-      # Candidate PRs start Draft. The separate event-driven gate may publish
-      # only trusted, verified OSS candidates after both exact-head CI runs pass.
+      # Open every candidate for review. The separate merge workflow checks
+      # eligibility, evidence and CI on the current commit.
       - name: Open or reuse PR
         if: steps.coverage.outputs.available == 'true'
         id: pr
@@ -322,10 +322,10 @@ jobs:
           set -euo pipefail
           url="$(gh pr list --state open --head "$DELIVERY_BRANCH" --json url --jq '.[0].url // empty')"
           if [ -z "$url" ]; then
-            url="$(gh pr create --draft --base main --head "$DELIVERY_BRANCH" --title "catalog: add ${SERVICE_ID//-/ }" --body "Automated delivery from candidate issue #${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}. Catalog generation and validation passed before opening this PR. ${{ steps.coverage.outputs.marker }}")"
+            url="$(gh pr create --base main --head "$DELIVERY_BRANCH" --title "catalog: add ${SERVICE_ID//-/ }" --body "Automated delivery from candidate issue #${{ github.event_name == 'workflow_dispatch' && inputs.issue_number || github.event.issue.number }}. Catalog generation and validation passed before opening this PR. ${{ steps.coverage.outputs.marker }}")"
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Draft PR: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Catalog PR: $url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Link delivery PR to issue
         if: steps.coverage.outputs.available == 'true'
