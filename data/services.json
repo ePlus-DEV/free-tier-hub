@@ -17668,6 +17668,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "skaffold",
+    "name": "Skaffold",
+    "category": "ci-cd",
+    "plan": "ongoing",
+    "free_limit": "Free Apache-2.0 CLI for Kubernetes application build, push, deploy, continuous development, log aggregation and port forwarding.",
+    "watch_out": "Requires configured build tools and a Kubernetes environment; registries and infrastructure may incur costs.",
+    "pricing_url": "https://github.com/GoogleContainerTools/skaffold",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-28",
+    "deployment_model": "local"
+  },
+  {
     "id": "smokeping-latency-monitoring-self-hosted",
     "name": "SmokePing Latency Monitoring (Self-Hosted)",
     "category": "observability",
