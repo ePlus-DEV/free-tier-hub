@@ -16535,6 +16535,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "open-meteo",
+    "name": "Open-Meteo Free API",
+    "category": "developer-tools",
+    "plan": "ongoing",
+    "free_limit": "10,000 API calls/day, 5,000/hour and 600/minute for non-commercial weather API usage; no account or API key required.",
+    "watch_out": "Non-commercial hosted access only, attribution required, limits per IP/application, no uptime guarantee. Commercial hosted use requires paid subscription.",
+    "pricing_url": "https://open-meteo.com/en/pricing",
+    "credit_card": "no",
+    "commercial_use": "no",
+    "last_checked": "2026-12-28",
+    "deployment_model": "cloud"
+  },
+  {
     "id": "openagentemail-self-hosted",
     "name": "OpenAgentEmail Self-Hosted",
     "category": "email-notifications",
@@ -18394,6 +18407,19 @@
     "commercial_use": "yes",
     "last_checked": "2026-11-23",
     "deployment_model": "cloud"
+  },
+  {
+    "id": "unlimited-ai-image",
+    "name": "Unlimited AI Image",
+    "category": "ai-ml",
+    "plan": "ongoing",
+    "free_limit": "Ongoing free browser-based text-to-image generation with no login or credit card required (fair-use rate limits apply)",
+    "watch_out": "Provider-hosted web app with no API key required; check site terms for commercial use and current rate limits",
+    "pricing_url": "https://unlimitedaiimage.com/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-29"
   },
   {
     "id": "uppcoder-spark",
