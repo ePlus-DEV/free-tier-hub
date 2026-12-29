@@ -26,12 +26,12 @@ function ensureLabel(gh, repo, name) {
 }
 
 export function setStatus(number, state, existing, repo = process.env.GITHUB_REPOSITORY) {
-  if (!managed.includes(state) || !/^[1-9]\d*$/.test(String(number))) throw Error('Invalid delivery status');
+  if ((state !== null && !managed.includes(state)) || !/^[1-9]\d*$/.test(String(number))) throw Error('Invalid delivery status');
   const endpoint = 'repos/' + repo + '/issues/' + number + '/labels';
   const gh = args => execFileSync('gh', ['api', ...args], {encoding:'utf8'});
   try {
     const labels = existing ?? retryRead(() => JSON.parse(gh(['--paginate','--slurp',endpoint])).flat());
-    if (!labels.some(l => l.name === state)) {
+    if (state !== null && !labels.some(l => l.name === state)) {
       ensureLabel(gh, repo, state);
       gh([endpoint, '-F', 'labels[]=' + state]);
     }

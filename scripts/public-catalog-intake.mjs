@@ -48,12 +48,47 @@ function plain(value, max, label) {
     throw Error('Invalid plain-text field: ' + label);
   return value;
 }
-export function publicCandidate(issue, today = new Date().toISOString().slice(0, 10)) {
+// Use a single author reply so a newer correction cannot be combined with
+// older terms. Never take the identity, URL, request or evidence from a reply.
+export function latestSubmitterReply(issue, comments) {
+  if (!Number.isSafeInteger(issue.user?.id) || issue.user.login === 'eplus-bot') return;
+  return comments.findLast(c => c.user?.id === issue.user.id && c.user.type !== 'Bot');
+}
+
+const offerFields = headings.slice(headings.indexOf('Catalog category'));
+const blank = value => !value || value === 'None' || value === EMPTY;
+function supplement(get, reply) {
+  const extra = new Map();
+  for (const source of [get('Evidence and important restrictions'), reply]) {
+    if (!source) continue;
+    const lines = source.replaceAll('\r\n', '\n').split('\n');
+    for (const line of lines) {
+      const match = /^(?:- )?(?:\*\*)?([^:*]+):(?:\*\*)?(.+)$/.exec(line);
+      if (!match || !offerFields.includes(match[1])) continue;
+      const [, label, raw] = match;
+      const value = raw.trim();
+      if (blank(value)) continue;
+      const previous = extra.get(label) || get(label);
+      if (!blank(previous) && previous !== value) throw Error('Conflicting form field: ' + label);
+      extra.set(label, value);
+    }
+  }
+  return label => extra.get(label) || get(label);
+}
+
+export function publicCandidate(issue, today = new Date().toISOString().slice(0, 10), reply) {
   if (!isPublicSuggestion(issue)) return { outcome: 'ignore' };
-  const get = fields(issue.body);
+  let get = fields(issue.body);
   if (get('Request') !== 'Add new service') return { outcome: 'manual' };
   const optional = [DEPLOYMENT_HEADING, 'Credit card required', 'Commercial use'];
-  const missing = headings.filter(label => !optional.includes(label) && (!get(label) || get(label) === 'None'));
+  const required = headings.filter(label => !optional.includes(label));
+  if (required.some(label => blank(get(label)))) {
+    get = supplement(get, reply);
+  }
+  // A paid-only report is a review signal, never authority to close an issue.
+  if (/^(?:none(?:$|\s*[-–—:])|no free (?:tier|plan|searches|allowance)\b|paid[- ]only\b)/i.test(get('Free allowance')))
+    return { outcome: 'paid-review' };
+  const missing = required.filter(label => blank(get(label)));
   if (missing.length) return { outcome: 'incomplete', missing };
   const choice = label => !get(label) || get(label) === 'None' ? 'check' : get(label);
   const deployment = get(DEPLOYMENT_HEADING);
@@ -131,8 +166,9 @@ export function pendingDuplicateOutcome(candidate, openPRs, filesForPR, readText
 }
 
 // Only emit allowlisted field names, never provider text or raw errors.
-export function parseSuggestion(issue, today) {
-  try { return publicCandidate(issue, today); } catch (error) {
+export function parseSuggestion(issue, today, reply) {
+  try { return publicCandidate(issue, today, reply); } catch (error) {
+    if (error.message.startsWith('Conflicting form field: ')) return { outcome: 'conflict' };
     const keys = ['service ID', 'pricing URL', '', 'deployment model', '', 'category', 'unsupported plan',
       'free_limit', 'watch_out', 'credit_card', 'commercial_use', 'last_checked'];
     const invalid = headings.filter((label, i) => error.message.endsWith(': ' + label) ||

@@ -52,13 +52,29 @@ and never guesses a deployment model, rewrites evidence or advances `last_checke
 
 ## Public service suggestions
 
-The separate Public catalog suggestion intake workflow processes open `[Catalog] ` issue-form submissions. It does not convert public authors into trusted candidates. A complete fresh new-service form opens a contributor-reported single-shard PR ready for review using the same catalog validator, cross-category duplicate and pending PR checks, and shared delivery lock. It checks out only main and treats issue text as data. The public branch is named `catalog/public-issue-<number>` and is excluded from trusted automatic merge and live Pages previews, including previously saved preview snapshots. The PR links back to the original issue and closes it only if merged into main. Public claims and the submitter's date are not independent verification: a maintainer must check the official sources and review the PR before publication. Incomplete older forms, updates and removals remain open for review; no data is inferred from prose. New/edited issues receive an idempotent status comment, and a 15-minute retry scans complete open suggestions in issue order. If the issue changes mid-run, delivery defers it without stopping unrelated suggestions. Scheduled recovery also restores missing issue links for existing public PRs. Manual dispatch accepts an open public issue number. The workflow reuses only identical orphan delivery branches and never force-pushes, rewrites closed PRs or auto-closes a possible duplicate.
+The separate Public catalog suggestion intake workflow processes open `[Catalog] ` issue-form submissions. It does not convert public authors into trusted candidates. A complete fresh new-service form opens a contributor-reported single-shard PR ready for review using the same catalog validator, cross-category duplicate and pending PR checks, and shared delivery lock. It checks out only main and treats issue text as data. The public branch is named `catalog/public-issue-<number>` and is excluded from trusted automatic merge and live Pages previews, including previously saved preview snapshots. The PR links back to the original issue and closes it only if merged into main. Public claims and the submitter's date are not independent verification: a maintainer must check the official sources and review the PR before publication. Updates and removals remain open for review. The bot never infers terms from prose. New/edited issues receive an idempotent status comment, and a 15-minute retry scans complete open suggestions in issue order. If the issue changes mid-run, delivery defers it without stopping unrelated suggestions. Scheduled recovery also restores missing issue links for existing public PRs. Manual dispatch accepts an open public issue number. The workflow reuses only identical orphan delivery branches and never force-pushes, rewrites closed PRs or auto-closes a possible duplicate.
 
+
+### Completing older public forms
+
+For incomplete new-service forms, the bot can fill missing offer fields from explicitly labeled lines in the evidence section or the latest reply by the original submitter. Use the exact form labels and put all missing fields in one reply. For example, a trial submission could include these lines.
+
+```text
+Catalog category: ai-ml
+Plan type: limited-duration
+Free allowance: One-time trial credit of USD 1 for new accounts
+Important caveats: Credit expires after 30 days and usage is metered
+Credit card required: check
+Commercial use: check
+Date checked: YYYY-MM-DD
+```
+
+Use the actual provider terms and date checked. The usual seven-day limit applies. Only the original issue supplies the provider, source URL, request, deployment and evidence. Edit it to correct existing values. Conflicting terms require review. Replies from other users are ignored. The bot rechecks the selected reply before writing and defers delivery if it changes or disappears.
 
 ### Delivery and recovery
 
 Public and trusted suggestions have no limit on the number of open PRs. Both workflows share a lock so each delivery checks for overlapping changes before writing. If main changes during public intake, the next scan repeats the checks on the latest catalog. The merge gate independently verifies each PR.
 
-For new public suggestions, blank card and commercial-use answers map to `check`. An explicit `None` deployment maps to `unclassified`. Required fields still need evidence. A submitter reply triggers rechecking and can flag the issue for review. Edit the original form to provide machine-readable corrections. A maintainer can apply `confirmed-no-free-tier` after checking the official source for a paid-only new submission. Only an unambiguous matching catalog ID, plan and normalized source can close a public duplicate.
+For new public suggestions, blank card and commercial-use answers map to `check`. An explicit `None` deployment maps to `unclassified`. Required fields still need evidence. When an incomplete form reports a paid-only allowance, the bot requests review. Free text cannot close an issue. A maintainer can apply `confirmed-no-free-tier` after checking the official source for a paid-only new submission. Only an unambiguous matching catalog ID, plan and normalized source can close a public duplicate.
 
 Automation manages `needs-info`, `queued`, `pr-created`, `needs-review`, `automation-failed` and `duplicate` on issues. Transient queue API reads retry after 1, 2 and 4 seconds. Writes are reconciled against current state on the next scan to avoid duplicate PRs and comments.
