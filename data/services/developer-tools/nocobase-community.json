@@ -1,0 +1,13 @@
+{
+  "id": "nocobase-community",
+  "name": "NocoBase Community",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free self-hosted Community edition for business application development with no user or app limits; includes the core app foundation, open-source applications and basic Studio workflows.",
+  "watch_out": "Hosting, AI models and third-party services are separately funded. Enterprise integrations and governance are paid. NocoBase 3 licence allows commercial client applications but requires branding and prohibits public competing AI development-platform SaaS and certain commercial-feature extensions.",
+  "pricing_url": "https://www.nocobase.com/pricing/",
+  "credit_card": "check",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-28",
+  "deployment_model": "self-hosted"
+}
