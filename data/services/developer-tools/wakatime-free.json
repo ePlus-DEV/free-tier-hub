@@ -1,0 +1,13 @@
+{
+  "id": "wakatime-free",
+  "name": "WakaTime Free",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free individual coding activity dashboard with one week of visible history, unlimited projects, shareable charts, weekly reports, one goal and a public leaderboard.",
+  "watch_out": "Longer dashboard history and team dashboards are paid; account and editor integrations needed. Commercial/team eligibility and card requirement for Free not explicitly confirmed.",
+  "pricing_url": "https://wakatime.com/pricing",
+  "credit_card": "check",
+  "commercial_use": "check",
+  "last_checked": "2026-12-28",
+  "deployment_model": "cloud"
+}
