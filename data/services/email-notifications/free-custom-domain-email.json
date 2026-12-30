@@ -1,0 +1,13 @@
+{
+  "id": "free-custom-domain-email",
+  "name": "Free Custom Domain Email",
+  "category": "email-notifications",
+  "plan": "ongoing",
+  "free_limit": "One custom domain with up to 10 hosted mailboxes sharing 500 MB total storage, including webmail, IMAP and SMTP.",
+  "watch_out": "Public beta signup is subject to capacity. An existing domain, DNS access and an outside recovery email are required. Storage is a shared capacity cap.",
+  "pricing_url": "https://freecustomdomain.email/api/portal/plans/",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-30"
+}
