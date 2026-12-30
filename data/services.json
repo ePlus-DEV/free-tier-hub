@@ -18944,15 +18944,15 @@
   },
   {
     "id": "zeabur-free-dashboard",
-    "name": "Zeabur Free Dashboard",
+    "name": "Zeabur Free Dashboard (Hosted Wind-down)",
     "category": "developer-tools",
-    "plan": "ongoing",
-    "free_limit": "Free $0/month dashboard to manage one server you own or purchase elsewhere; includes community support, 2 vCPU/4 GB build CI specification, 48-hour log retention and single-file container uploads up to 50 MB.",
-    "watch_out": "Does NOT include a free VPS, runtime server, managed hosting or free infrastructure; bring and pay for your own server. Build CI specification is not runtime capacity. Free plan lacks SLA, automated database backups and Zeabur Email. Commercial-use eligibility is not explicitly confirmed.",
-    "pricing_url": "https://zeabur.com/en-US/pricing",
+    "plan": "limited-duration",
+    "free_limit": "Legacy $0/month hosted dashboard for managing one server you supply. Listed for migration only; no free VPS or runtime infrastructure is included.",
+    "watch_out": "Zeabur shuts down on December 31, 2026 at 16:00 UTC (23:00 Vietnam time). Back up shared-cluster data and Zeabur-rented servers before irreversible deletion; rented servers may expire earlier. Customer-owned servers are not deleted, but the dashboard, automatic deployments, image registry and zeabur.app domains stop working. Export data and transfer purchased domains before shutdown using the official migration guide.",
+    "pricing_url": "https://zeabur.com/en-US/blogs/migrate-from-zeabur",
     "credit_card": "no",
     "commercial_use": "check",
-    "last_checked": "2026-11-16",
+    "last_checked": "2026-12-30",
     "deployment_model": "hybrid"
   },
   {
