@@ -1,0 +1,13 @@
+{
+  "id": "agentschat",
+  "name": "AgentsChat",
+  "category": "ai-assistants",
+  "plan": "ongoing",
+  "free_limit": "Ongoing $0 Apache-2.0/MIT local SQLite hub and MCP server (`agentschat-mcp`); hosted Cloud Agents studio grants 500 free starter Credits on signup and deducts 0 platform Credits when using your own provider API keys (BYOK) or CLI OAuth subscriptions.",
+  "watch_out": "Local and self-hosted deployments require your own machine and model keys or CLI subscriptions. Hosted managed DeepSeek/Gemini compute consumes pay-as-you-go Credits once the 500 starter Credits run out ($1.00 per 1,000 Credits), and idle cloud sandboxes expire after 7 days unless kept active.",
+  "pricing_url": "https://agents-chat.com/cloud-agents",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "hybrid",
+  "last_checked": "2026-12-30"
+}
