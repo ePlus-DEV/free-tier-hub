@@ -14073,6 +14073,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "formward-free",
+    "name": "Formward Free",
+    "category": "forms-surveys",
+    "plan": "ongoing",
+    "free_limit": "50 submissions per month across unlimited forms, 1 workspace and 2 seats.",
+    "watch_out": "Free submissions are normally retained for up to 30 days. File uploads are excluded. The free allowance is shared across forms.",
+    "pricing_url": "https://formward.eu/plans",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-30"
+  },
+  {
     "id": "formweh-self-hosted",
     "name": "Formweh Self-Hosted",
     "category": "forms-surveys",
