@@ -17342,6 +17342,19 @@
     "deployment_model": "self-hosted"
   },
   {
+    "id": "release-it",
+    "name": "Release It!",
+    "category": "ci-cd",
+    "plan": "ongoing",
+    "free_limit": "MIT-licensed release automation CLI for version bumps, changelogs, Git tags and package publishing; no vendor usage quota for local execution.",
+    "watch_out": "Requires Node.js and your own CI or local runtime; registry and hosting charges are separate. Latest v21 requires Node.js 22.21 or newer.",
+    "pricing_url": "https://github.com/release-it/release-it",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "last_checked": "2026-12-31",
+    "deployment_model": "local"
+  },
+  {
     "id": "reqpad",
     "name": "ReqPad Mobile API Client",
     "category": "testing-qa",
