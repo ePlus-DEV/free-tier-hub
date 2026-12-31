@@ -14491,6 +14491,19 @@
     "deployment_model": "local"
   },
   {
+    "id": "happy-wan-happywan-ai-video-generator",
+    "name": "Happy Wan (HappyWan AI Video Generator)",
+    "category": "ai-ml",
+    "plan": "ongoing",
+    "free_limit": "First 5-second video free after Google sign-in (100 credits at 720p); no recurring free credits",
+    "watch_out": "Google sign-in required; no free credit grant on new accounts beyond the first 5-second video; further generation costs credits (10/20/40 per second at 480p/720p/1080p); smallest pack $9.90 for 600 credits; no watermark from the service; failed runs refunded",
+    "pricing_url": "https://happy-wan.app/#pricing",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-30"
+  },
+  {
     "id": "happydeliver-self-hosted-email-deliverability",
     "name": "HappyDeliver Self-Hosted Email Deliverability Tester",
     "category": "testing-qa",
@@ -16259,6 +16272,19 @@
     "commercial_use": "check",
     "deployment_model": "cloud",
     "last_checked": "2026-12-26"
+  },
+  {
+    "id": "nano-banana-3",
+    "name": "Nano Banana 3",
+    "category": "ai-ml",
+    "plan": "limited-duration",
+    "free_limit": "15 free credits (about 3 images at 1K) when you sign in with Google; credits are automatically refunded when a generation run fails.",
+    "watch_out": "Free allowance is a one-time Google sign-in credit grant; the site does not publish an expiry date for unused credits. Credit card requirement and commercial use are not stated on the official page.",
+    "pricing_url": "https://nanobanana-3.io/",
+    "credit_card": "no",
+    "commercial_use": "check",
+    "deployment_model": "cloud",
+    "last_checked": "2026-12-30"
   },
   {
     "id": "neon-databricks-startup-credits",
