@@ -1,0 +1,13 @@
+{
+  "id": "nano-banana-3",
+  "name": "Nano Banana 3",
+  "category": "ai-ml",
+  "plan": "limited-duration",
+  "free_limit": "15 free credits (about 3 images at 1K) when you sign in with Google; credits are automatically refunded when a generation run fails.",
+  "watch_out": "Free allowance is a one-time Google sign-in credit grant; the site does not publish an expiry date for unused credits. Credit card requirement and commercial use are not stated on the official page.",
+  "pricing_url": "https://nanobanana-3.io/",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2026-12-30"
+}
