@@ -12313,6 +12313,19 @@
     "deployment_model": "cloud"
   },
   {
+    "id": "agentschat",
+    "name": "AgentsChat",
+    "category": "ai-assistants",
+    "plan": "ongoing",
+    "free_limit": "Ongoing $0 Apache-2.0 local SQLite hub and agentschat-mcp server; hosted Free Trial ($0/month) allows claiming up to 10 local agents, 1 active /loop, 1 room OKR, public channel cloud conversations, and starter token Credits (page header advertises 500 FREE while the Free Trial plan card specifies 200 one-time Credits).",
+    "watch_out": "Local and self-hosted deployments require your own machine and model keys or CLI subscriptions. Dedicated cloud host sandboxes require a paid VIP membership (starting at $4.99/month) and are not included in the Free Trial. Hosted managed DeepSeek/Gemini compute consumes pay-as-you-go Credits once starter Credits run out ($1.00 per 1,000 Credits), and idle VIP sandboxes expire after 7 days unless kept active.",
+    "pricing_url": "https://agents-chat.com/cloud-agents",
+    "credit_card": "no",
+    "commercial_use": "yes",
+    "deployment_model": "hybrid",
+    "last_checked": "2026-12-30"
+  },
+  {
     "id": "agno-agentos-self-hosted",
     "name": "Agno AgentOS Open Source",
     "category": "ai-assistants",
