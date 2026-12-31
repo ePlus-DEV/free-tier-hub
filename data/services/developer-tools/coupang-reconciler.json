@@ -1,0 +1,13 @@
+{
+  "id": "coupang-reconciler",
+  "name": "MetaMirror Coupang Reconciler",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free local Chrome extension settlement parsing and 63 zero-dependency Python KR VAT zero-rate & Hometax audit CLI assets (local execution, no account or usage cap).",
+  "watch_out": "Pro lifetime license ($9.99 one-time) unlocks bulk export; browser extension requires Chrome/Chromium and local CLI requires Python 3.",
+  "pricing_url": "https://coupang.metamirror.club/",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-31",
+  "deployment_model": "local"
+}
