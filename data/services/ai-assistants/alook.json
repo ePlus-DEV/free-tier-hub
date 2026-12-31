@@ -1,0 +1,13 @@
+{
+  "id": "alook",
+  "name": "Alook Free",
+  "category": "ai-assistants",
+  "plan": "ongoing",
+  "free_limit": "Hosted Free plan ($0/month, $0/seat) includes unlimited servers and human members, up to 3 active AI agents, 1 paired machine, remote local agent access, alerts, and schedules with zero token markup; Apache-2.0 source also supports local SQLite setup (npx @alook/app onboard) and multi-user Cloudflare self-hosting.",
+  "watch_out": "Does not include bundled LLM tokens or model credits; you connect your own local Claude Code, Codex, Cursor, or OpenCode CLI subscriptions or API keys on your machine (provider billing applies separately). Hosted plans above 3 active agents or 1 paired machine require paid tiers (Studio $20/month, House $40/month). Multi-user Cloudflare self-hosting requires your own Cloudflare Workers Paid plan ($5/month for Durable Objects and Queues), domain, and OAuth app.",
+  "pricing_url": "https://alook.ai/pricing",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "deployment_model": "hybrid",
+  "last_checked": "2026-12-31"
+}
