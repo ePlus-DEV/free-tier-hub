@@ -1,0 +1,13 @@
+{
+  "id": "opendevtools-io",
+  "name": "OpenDevTools",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "Free MIT-licensed browser utilities for JSON, YAML and CSV conversion and formatting; processing runs locally in the browser without login or metered API quotas.",
+  "watch_out": "Browser memory limits apply; self-managed builds require your own hosting if published. MIT license notices must be retained when redistributing.",
+  "pricing_url": "https://github.com/vigneshrajsb/opendevtools.io",
+  "credit_card": "no",
+  "commercial_use": "yes",
+  "last_checked": "2026-12-31",
+  "deployment_model": "local"
+}
