@@ -460,6 +460,15 @@ test('directory exposes unique search/category controls and official sources for
     assert.doesNotMatch(html, /href=""/);
     for (const entry of entries) {
       const page = limitedEntries.some(item => item.id === entry.id) ? offersHtml : cardHTML(entry);
+      if (entry.discontinued_on) {
+        const notice = tag(entry.pricing_url);
+        assert.ok(page.includes(`class="official-link" href="${notice}"`), entry.id);
+        const archived = fs.readFileSync(path.join(output, 'service', entry.id, 'index.html'), 'utf8');
+        assert.equal(archived.split(`href="${notice}"`).length - 1, 1, 'Only the closure notice links out');
+        assert.equal(archived.split('disabled>Offer unavailable').length - 1, 2);
+        assert.doesNotMatch(archived, /View official documentation/);
+        continue;
+      }
       const tracked = tag(providerReferralURL(entry.pricing_url));
       assert.ok(page.includes(`class="official-link" href="${tracked}"`), entry.id);
       const categoryPage = fs.readFileSync(path.join(output, 'category', entry.category, 'index.html'), 'utf8');
