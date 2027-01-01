@@ -132,6 +132,10 @@ export function validateData(data, today = new Date().toISOString().slice(0, 10)
       const u = new URL(item.pricing_url);
       if (u.protocol !== "https:" || !u.hostname || u.username || u.password) throw Error();
     } catch { errors.push(String(id) + ": pricing_url must be official HTTPS"); }
+    if (Object.hasOwn(item, "discontinued_on") &&
+        (!validDate(item.discontinued_on) || item.discontinued_on > item.last_checked)) {
+      errors.push(String(id) + ": invalid discontinuation date");
+    }
     if (!validDate(item.last_checked) || item.last_checked > today) errors.push(String(id) + ": invalid or future last_checked");
     if (Object.hasOwn(item, "added_at") && (!validDate(item.added_at) || item.added_at > today)) {
       errors.push(String(id) + ": invalid or future added_at");

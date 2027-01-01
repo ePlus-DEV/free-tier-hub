@@ -949,3 +949,7 @@ body:has(.compare-tray:not([hidden])) .support-widget{bottom:calc(130px + env(sa
 .listing-badge-preview{display:block;width:182px;height:44px;max-width:100%;object-fit:contain}
 .detail-aside .listing-badge-copy{width:auto;max-width:100%;cursor:pointer}
 .listing-badge-status{display:block;min-height:1em;color:var(--muted);font-size:11px}
+
+.ended { display:inline-block; padding:.2rem .55rem; border-radius:.5rem; background:#fee2e2; color:#991b1b; font-weight:700; }
+.service-card[data-discontinued="true"] { filter:grayscale(.7); opacity:.85; }
+[data-discontinued="true"] button:disabled { cursor:not-allowed; opacity:.6; }

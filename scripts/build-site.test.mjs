@@ -460,6 +460,15 @@ test('directory exposes unique search/category controls and official sources for
     assert.doesNotMatch(html, /href=""/);
     for (const entry of entries) {
       const page = limitedEntries.some(item => item.id === entry.id) ? offersHtml : cardHTML(entry);
+      if (entry.discontinued_on) {
+        const notice = tag(entry.pricing_url);
+        assert.ok(page.includes(`class="official-link" href="${notice}"`), entry.id);
+        const archived = fs.readFileSync(path.join(output, 'service', entry.id, 'index.html'), 'utf8');
+        assert.equal(archived.split(`href="${notice}"`).length - 1, 1, 'Only the closure notice links out');
+        assert.equal(archived.split('disabled>Offer unavailable').length - 1, 2);
+        assert.doesNotMatch(archived, /View official documentation/);
+        continue;
+      }
       const tracked = tag(providerReferralURL(entry.pricing_url));
       assert.ok(page.includes(`class="official-link" href="${tracked}"`), entry.id);
       const categoryPage = fs.readFileSync(path.join(output, 'category', entry.category, 'index.html'), 'utf8');
@@ -668,6 +677,16 @@ test('All services includes limited offers while the free-tier subset stays sepa
       const categoryHTML = fs.readFileSync(path.join(output, 'category', item.category, 'index.html'), 'utf8');
       assert.ok(!categoryHTML.includes('data-service-id="' + item.id + '"'), item.id);
       const detail = fs.readFileSync(path.join(output, 'service', item.id, 'index.html'), 'utf8');
+      if (item.discontinued_on) {
+        assert.match(detail, /Discontinued \| Free Tier Hub/);
+        assert.match(detail, /disabled>Offer unavailable/);
+        assert.match(detail, /Official closure notice/);
+        assert.match(detail, /name="robots" content="index,follow"/);
+        assert.match(offers, /data-offers-mode="discontinued"/);
+        assert.match(shard[item.id], /disabled>\+ Compare/);
+        assert.doesNotMatch(shard[item.id], /data-compare-add/);
+        continue;
+      }
       assert.ok(detail.includes('Time-limited offer | Free Tier Hub'), item.id);
       assert.ok(detail.includes('not an ongoing free tier'), item.id);
       assert.ok(detail.includes('TIME-LIMITED OFFER'), item.id);
