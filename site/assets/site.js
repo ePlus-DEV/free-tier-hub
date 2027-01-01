@@ -57,7 +57,7 @@
     var now = Date.now();
     scope.querySelectorAll(".service-card, .detail").forEach(function (card) {
       var badge = card.querySelector(".new-service-badge");
-      if (!badge) return;
+      if (!badge || card.getAttribute("data-discontinued") === "true") return;
       var published = Date.parse(card.getAttribute("data-added-at-utc") || "");
       badge.hidden = !(Number.isFinite(published) && published <= now &&
         now - published < 48 * 60 * 60 * 1000);
@@ -638,13 +638,15 @@
     var offerCards = Array.prototype.slice.call(offersGrid.querySelectorAll(".service-card"));
     var offerButtons = Array.prototype.slice.call(offersFilters.querySelectorAll("[data-offers-mode]"));
     function renderOffersProgramFilter() {
-      var active = new URL(window.location.href).searchParams.get("offer") === "startup";
+      var mode = new URL(window.location.href).searchParams.get("offer");
+      if (mode !== "startup" && mode !== "discontinued") mode = "all";
       offerCards.forEach(function (card) {
-        card.hidden = active && card.getAttribute("data-program") !== "startup";
+        card.hidden = mode === "discontinued" ? card.getAttribute("data-discontinued") !== "true" :
+          mode === "startup" && card.getAttribute("data-program") !== "startup";
       });
       offerButtons.forEach(function (button) {
         button.setAttribute("aria-pressed",
-          String((button.getAttribute("data-offers-mode") === "startup") === active));
+          String(button.getAttribute("data-offers-mode") === mode));
       });
     }
     offersButtonsSetup();
@@ -653,8 +655,8 @@
       offerButtons.forEach(function (button) {
         button.addEventListener("click", function () {
           var url = new URL(window.location.href);
-          if (button.getAttribute("data-offers-mode") === "startup") {
-            url.searchParams.set("offer", "startup");
+          if (button.getAttribute("data-offers-mode") !== "all") {
+            url.searchParams.set("offer", button.getAttribute("data-offers-mode"));
           } else {
             url.searchParams.delete("offer");
           }

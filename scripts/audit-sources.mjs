@@ -4,6 +4,8 @@
  * A successful HTTP response is NOT proof that a provider's quotas or terms match.
  * Node.js 24+, no third-party packages.
  */
+import { loadEducationPrograms } from './education-programs.mjs';
+import { setTimeout as delay } from 'node:timers/promises';
 import fs from "node:fs";
 import { loadServices } from './catalog-source.mjs';
 import path from "node:path";
@@ -41,6 +43,37 @@ function healthFromHttp(status) {
   return "http_error";
 }
 
+// Examine a bounded prefix only. A text match always requires human review.
+async function closureNotice(body) {
+  if (!body?.getReader) return false;
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  try {
+    for (let remaining = 131072; remaining > 0;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value.subarray(0, remaining), { stream: true });
+      remaining -= value.length;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const plain = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>|&nbsp;/gi, " ").replace(/\s+/g, " ");
+  return /service discontinuation notice|service_discontinued|permanently (?:discontinued|shut down|closed)|(?:service|platform|api|free tier) (?:has been |is )(?:discontinued|shut down|no longer available)/i.test(plain);
+}
+
+async function checkWithRetry(url, request, timeoutMs, pause) {
+  for (let attempt = 1; ; attempt++) {
+    const result = await inspectUrl(url, request, timeoutMs);
+    const temporary = ["timeout", "network_error"].includes(result.status) || result.http_status >= 500;
+    const attempts = temporary ? 3 : ["not_found", "restricted"].includes(result.status) ? 2 : 1;
+    if (attempt >= attempts) return { ...result, attempts: attempt };
+    await pause(1000 * attempt);
+  }
+}
+
 export async function inspectUrl(raw, request = fetch, timeoutMs = 12000) {
   if (!publicHttps(raw)) return { status: "invalid_url", http_status: null, final_url: raw };
   let url = raw;
@@ -58,6 +91,7 @@ export async function inspectUrl(raw, request = fetch, timeoutMs = 12000) {
         },
       });
       const status = response.status;
+      const suspected = status === 200 && await closureNotice(response.body);
       if (response.body?.cancel) {
         try { await response.body.cancel(); } catch { /* Already consumed */ }
       }
@@ -71,7 +105,7 @@ export async function inspectUrl(raw, request = fetch, timeoutMs = 12000) {
         url = target;
         continue;
       }
-      return { status: healthFromHttp(status), http_status: status, final_url: url };
+      return { status: suspected ? "possible_closure" : healthFromHttp(status), http_status: status, final_url: url };
     } catch (error) {
       return {
         status: error?.name === "AbortError" ? "timeout" : "network_error",
@@ -91,19 +125,20 @@ export function entryResult(item, health, today = new Date().toISOString().slice
   const needs_card_review = item.credit_card === "check";
   const needs_commercial_review = item.commercial_use === "check";
   const stale = age_days === null || age_days >= AGE_WARN_DAYS;
-  const badLink = ["not_found", "invalid_url", "unsafe_redirect"].includes(health.status);
+  const badLink = ["possible_closure", "not_found", "invalid_url", "unsafe_redirect"].includes(health.status);
   const priority = badLink || age_days === null || age_days >= AGE_HIGH_DAYS
     ? "high" : stale || health.status !== "reachable" ||
       needs_card_review || needs_commercial_review ? "review" : "routine";
   return {
     id: item.id, name: item.name, category: item.category,
     pricing_url: item.pricing_url, last_checked: item.last_checked,
+    discontinued_on: item.discontinued_on,
     age_days, credit_card: item.credit_card, commercial_use: item.commercial_use,
     ...health, needs_card_review, needs_commercial_review, stale, priority,
   };
 }
 
-export async function audit(items, { request = fetch, today, concurrency = 5, timeoutMs = 12000, offline = false } = {}) {
+export async function audit(items, { request = fetch, pause = delay, today, concurrency = 5, timeoutMs = 12000, offline = false } = {}) {
   const urlCache = new Map();
   const results = new Array(items.length);
   let next = 0;
@@ -114,7 +149,7 @@ export async function audit(items, { request = fetch, today, concurrency = 5, ti
       if (!urlCache.has(item.pricing_url)) {
         urlCache.set(item.pricing_url, offline
           ? Promise.resolve({ status: "not_checked", http_status: null, final_url: item.pricing_url })
-          : inspectUrl(item.pricing_url, request, timeoutMs));
+          : checkWithRetry(item.pricing_url, request, timeoutMs, pause));
       }
       const health = await urlCache.get(item.pricing_url);
       results[index] = entryResult(item, health, today);
@@ -126,7 +161,7 @@ export async function audit(items, { request = fetch, today, concurrency = 5, ti
 
 export function report(results, checkedAt, offline = false) {
   const stats = Object.fromEntries(
-    ["reachable", "restricted", "not_found", "http_error", "timeout", "network_error",
+    ["reachable", "possible_closure", "restricted", "not_found", "http_error", "timeout", "network_error",
       "invalid_url", "unsafe_redirect", "too_many_redirects", "not_checked"]
       .map(key => [key, results.filter(x => x.status === key).length])
   );
@@ -152,6 +187,7 @@ export function report(results, checkedAt, offline = false) {
     "",
     "- Catalog entries: **" + results.length + "**",
     "- HTTP reachable: **" + stats.reachable + "**" + (offline ? " (offline mode: no HTTP checks)" : ""),
+    "- Possible closure notices (manual review): **" + stats.possible_closure + "**",
     "- URL restricted (401/403/429): **" + stats.restricted + "**",
     "- URL not found (404/410): **" + stats.not_found + "**",
     "- Other URL issues: **" + (stats.http_error + stats.timeout + stats.network_error + stats.invalid_url +
@@ -191,7 +227,13 @@ async function main() {
   const offline = args.includes("--offline");
   const root = path.resolve(flags.root || ROOT);
   const out = path.resolve(flags.out || path.join(root, "audit-results"));
-  const items = loadServices(root);
+  const services = loadServices(root);
+  const notices = services.filter(item => item.related_offer_notice?.source_url).map(item => ({
+    ...item, id: item.id + "-notice", pricing_url: item.related_offer_notice.source_url,
+  }));
+  const items = services.concat(notices, loadEducationPrograms(root).map(program => ({
+    ...program, category: "education", pricing_url: program.source_url,
+  })));
   const results = await audit(items, {
     concurrency: Math.max(1, Math.min(8, Number(flags.concurrency) || 5)),
     timeoutMs: Math.max(1000, Math.min(20000, Number(flags["timeout-ms"]) || 12000)),

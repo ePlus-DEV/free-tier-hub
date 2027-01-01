@@ -114,13 +114,13 @@ export function countNewIn48Hours(items, now = Date.now()) {
   const windowMs = 48 * 60 * 60 * 1000;
   return items.filter(item => {
     const added = Date.parse(item.added_at_utc || '');
-    return Number.isFinite(added) && added <= now && now - added < windowMs;
+    return !item.discontinued_on && Number.isFinite(added) && added <= now && now - added < windowMs;
   }).length;
 }
 
 // Only ongoing allowances and recurring credits belong in the main free-tier directory.
 // Time-limited trials and expiring resources stay available in a separate archive.
-const isMainFreeOffer = item => item.plan === 'ongoing' || item.plan === 'monthly-credit';
+const isMainFreeOffer = item => !item.discontinued_on && (item.plan === 'ongoing' || item.plan === 'monthly-credit');
 
 function card(item, absolute, initiallyHidden = false) {
   const dest = absolute('service/' + item.id + '/');
@@ -133,6 +133,7 @@ function card(item, absolute, initiallyHidden = false) {
     '" data-hosting-model="', hostingModel(item),
     '" data-offer-plan="', tag(item.plan),
     '" data-program="', tag(item.program || ''),
+    '" data-discontinued="', item.discontinued_on ? 'true' : 'false',
     '" data-eligibility="', tag(item.eligibility || ''),
     '" data-added-at="', tag(item.added_at || ''),
      '" data-added-at-utc="', tag(item.added_at_utc || ''),
@@ -142,7 +143,8 @@ function card(item, absolute, initiallyHidden = false) {
     '" data-search="', tag(searchable), '">',
     '<div class="card-top"><span class="service-icon" aria-hidden="true">',
     serviceLogo(item), '</span><div class="card-identity"><h3><a href="', tag(dest),
-    '">', tag(item.name), '</a><span class="new-service-badge" hidden ',
+    '">', tag(item.name), '</a>', item.discontinued_on ? '<span class="ended">Discontinued</span>' : '',
+    '<span class="new-service-badge" hidden ',
      'title="First published within the last 48 hours (UTC)" ',
      'aria-label="New service in the last 48 hours">NEW</span></h3><span class="eyebrow">',
     '<a class="card-filter-link" data-card-category="', tag(item.category), '" href="', tag(absolute('?category=' + encodeURIComponent(item.category))),
@@ -163,10 +165,14 @@ function card(item, absolute, initiallyHidden = false) {
     '<div class="restriction-block"><span class="card-label">Keep in mind</span><p class="restriction"',
     compactQuantityText(item.watch_out) !== item.watch_out ? ' title="' + tag(item.watch_out) + '" aria-label="' + tag(item.watch_out) + '"' : '',
     '>', tag(compactQuantityText(item.watch_out)), '</p></div>',
-    '<div class="card-bottom"><button type="button" class="compare-card-toggle" data-compare-add="', tag(item.id),
-    '" data-compare-name="', tag(item.name), '" aria-pressed="false">+ Compare</button><a href="', tag(dest), '" aria-label="View ', tag(item.name),
-    ' details">View details ', glyph('arrow'), '</a><a class="official-link" href="', tag(providerReferralURL(item.pricing_url)),
-    '" target="_blank" rel="noopener noreferrer" aria-label="Official pricing source for ', tag(item.name), '">Official source ↗</a></div></article>',
+    '<div class="card-bottom">', item.discontinued_on
+      ? '<button type="button" class="compare-card-toggle" disabled>+ Compare</button>'
+      : '<button type="button" class="compare-card-toggle" data-compare-add="' + tag(item.id) +
+        '" data-compare-name="' + tag(item.name) + '" aria-pressed="false">+ Compare</button>',
+    '<a href="', tag(dest), '" aria-label="View ', tag(item.name),
+    ' details">View details ', glyph('arrow'), '</a><a class="official-link" href="', tag(item.discontinued_on ? item.pricing_url : providerReferralURL(item.pricing_url)),
+    '" target="_blank" rel="noopener noreferrer" aria-label="', item.discontinued_on ? 'Closure notice for ' : 'Official pricing source for ',
+    tag(item.name), '">', item.discontinued_on ? 'Closure notice' : 'Official source', ' ↗</a></div></article>',
   ].join('');
 }
 function document(absolute, title, description, relative, content, structuredData, robots = 'index,follow') {
@@ -308,7 +314,8 @@ export function aivenMySQLFreeRetirementNotice(item, now = Date.now()) {
 
 function homePage(items, absolute, counts, searchVersion, educationCount) {
   const mainItems = items.filter(isMainFreeOffer);
-  const limitedItems = items.filter(item => !isMainFreeOffer(item));
+  const limitedItems = items.filter(item => !isMainFreeOffer(item))
+    .sort((a, b) => Boolean(a.discontinued_on) - Boolean(b.discontinued_on));
   const allOffersCount = items.length + educationCount;
   const startupItems = items.filter(item => item.program === 'startup');
   const planCounts = Object.fromEntries(
@@ -483,7 +490,7 @@ function categoryGlyph(category) {
 function recentCountMarkup(items, now = Date.now()) {
   const recent = items.filter(item => {
     const added = Date.parse(item.added_at_utc || '');
-    return Number.isFinite(added) && added <= now && now - added < 48 * 60 * 60 * 1000;
+    return !item.discontinued_on && Number.isFinite(added) && added <= now && now - added < 48 * 60 * 60 * 1000;
   }).map(item => item.added_at_utc);
   return recent.length
     ? '<span class="recent-count" data-new-published-times="' +
@@ -799,6 +806,7 @@ function educationDetailPage(item, absolute) {
 }
 
 function limitedOffersPage(items, absolute) {
+  const endedCount = items.filter(item => item.discontinued_on).length;
   const startupCount = items.filter(item => item.program === 'startup').length;
   return [
     '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="', tag(absolute()),
@@ -808,9 +816,10 @@ function limitedOffersPage(items, absolute) {
     '<p>These promotions, trials and expiring resources are not ongoing free tiers. ',
     'They are excluded from the main directory counts. Check the provider for current eligibility, renewal fees and expiration rules. ',
     '<a href="', tag(absolute('about/classifications/#plans')), '">How we classify offers</a>.</p></section>',
-    startupCount ? '<div class="offers-program-filters" id="offers-program-filters" role="group" aria-label="Filter limited offers" hidden>' +
+    startupCount || endedCount ? '<div class="offers-program-filters" id="offers-program-filters" role="group" aria-label="Filter limited offers" hidden>' +
       '<button type="button" data-offers-mode="all" aria-pressed="true">All limited offers (' + compactNumber(items.length) + ')</button>' +
       '<button type="button" data-offers-mode="startup" aria-pressed="false">Startup programs (' + compactNumber(startupCount) + ')</button>' +
+      (endedCount ? '<button type="button" data-offers-mode="discontinued" aria-pressed="false">Discontinued (' + endedCount + ')</button>' : '') +
       '</div>' : '',
     '<div class="service-grid category-service-grid" id="offers-service-grid">',
     items.map(item => card(item, absolute)).join(''), '</div>',
@@ -836,33 +845,36 @@ function detailPage(item, absolute, related = []) {
   ];
   const specs = fields.map(([key, value]) =>
     '<div class="spec"><dt>' + tag(key) + '</dt><dd>' + tag(value) + '</dd></div>').join('');
-  const link = tag(providerReferralURL(item.pricing_url));
+  const link = tag(item.discontinued_on ? item.pricing_url : providerReferralURL(item.pricing_url));
+  const action = item.discontinued_on
+    ? '<button class="button primary" disabled>Offer unavailable</button>'
+    : '<a class="button primary" href="' + link + '" target="_blank" rel="noopener noreferrer">View official documentation ' + glyph('arrow') + '</a>';
   return [
     '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="', tag(absolute()),
     '">Home</a><span aria-hidden="true">/</span><a href="', tag(listingURL),
     '">', tag(listingName), '</a><span aria-hidden="true">/</span><span>', tag(name),
     '</span></nav><div class="detail-layout"><article class="detail" data-added-at-utc="',
-    tag(item.added_at_utc || ''), '">',
+    tag(item.added_at_utc || ''), item.discontinued_on ? '" data-discontinued="true">' : '">',
     '<div class="detail-head"><span class="detail-icon" aria-hidden="true">',
     serviceLogo(item), '</span><span class="badge" data-plan="',
     tag(item.plan), '">', tag(PLAN_NAMES[item.plan]), '</span></div>',
     '<p class="kicker">', tag(category),
     '<span class="new-service-badge detail-new-badge" hidden title="First published within the last 48 hours (UTC)" ',
     'aria-label="New service in the last 48 hours">NEW</span></p><h1>', tag(name), '</h1>',
-    '<p class="detail-lead">', limited
+    '<p class="detail-lead">', item.discontinued_on
+      ? '<strong class="ended">Service discontinued</strong> This offer ended on ' + tag(item.discontinued_on) + '. The terms below are historical.'
+      : limited
       ? 'This is a time-limited or expiring offer, not an ongoing free tier. Verify eligibility, expiration and billing before use.'
       : 'Explore this developer service’s ongoing no-cost allowance, restrictions and official documentation before deploying.', '</p>',
     item.id === 'aiven-postgres' ? aivenMySQLFreeRetirementNotice(item) : '',
     item.eligibility === 'existing-users-only'
       ? '<p class="eligibility-note detail-eligibility"><strong>Legacy only</strong> · Only qualifying existing accounts keep this free allowance; new signups may not qualify.</p>' : '',
     '<div class="detail-highlight">', glyph('layers'),
-    '<div><strong>', limited ? 'TIME-LIMITED OFFER' : 'INCLUDED FREE ALLOWANCE', '</strong><p"',
+    '<div><strong>', item.discontinued_on ? 'FORMER OFFER' : limited ? 'TIME-LIMITED OFFER' : 'INCLUDED FREE ALLOWANCE', '</strong><p"',
     compactQuantityText(item.free_limit) !== item.free_limit ? ' title="' + tag(item.free_limit) + '" aria-label="' + tag(item.free_limit) + '"' : '',
     '>', tag(compactQuantityText(item.free_limit)), '</p></div></div>',
     // A prominent mobile CTA avoids forcing phone visitors to scroll past the specification list.
-    '<div class="detail-mobile-action"><a class="button primary" href="', link,
-    '" target="_blank" rel="noopener noreferrer">View official documentation ',
-    glyph('arrow'), '</a></div><h2>Plan details</h2>',
+    '<div class="detail-mobile-action">', action, '</div><h2>Plan details</h2>',
     '<p class="classification-detail-link"><a href="', tag(absolute('about/classifications/')),
     '">What do these plan and deployment labels mean?</a></p><dl class="spec-list">', specs, '</dl>',
     '<h2>Important restrictions</h2><div class="detail-warning">',
@@ -892,16 +904,15 @@ function detailPage(item, absolute, related = []) {
       '</ul><p class="related-services-note">Limits and eligibility are separate for each offering.</p>',
       '</section>',
     ].join('') : '',
-    '<div class="detail-action"><a class="button primary" href="', link,
-    '" target="_blank" rel="noopener noreferrer">View official documentation ',
-    glyph('arrow'), '</a></div>',
+    '<div class="detail-action">', action, '</div>',
     '<p class="disclaimer">Independent community listing, not affiliated with the provider. ',
     'Always check the latest billing policy and quotas before enabling paid usage.</p>',
     '</article><aside class="detail-aside"><p class="kicker">SOURCE OF TRUTH</p>',
-    '<h2>Verify current pricing</h2><p>Provider plans can change at any time. ',
+    item.discontinued_on ? '<h2>Service discontinued</h2>' :
+    '<h2>Verify current pricing</h2><p>Provider plans can change at any time. ' +
     'Check the latest limits, billing rules and eligibility directly with the source.</p>',
     '<a class="button secondary" href="', link,
-    '" target="_blank" rel="noopener noreferrer">Official pricing ',
+    '" target="_blank" rel="noopener noreferrer">', item.discontinued_on ? 'Official closure notice ' : 'Official pricing ',
     glyph('arrow'), '</a><hr><h2>',
     limited ? 'Other time-limited offers' : 'More in this category', '</h2>',
     '<p>', limited
@@ -1053,7 +1064,8 @@ export function build(outputDir = path.join(ROOT, 'dist'), siteURL = DEFAULT_URL
   fs.mkdirSync(output, { recursive: true });
   const relatedById = relatedServiceMap(items);
   const mainItems = items.filter(isMainFreeOffer);
-  const limitedItems = items.filter(item => !isMainFreeOffer(item));
+  const limitedItems = items.filter(item => !isMainFreeOffer(item))
+    .sort((a, b) => Boolean(a.discontinued_on) - Boolean(b.discontinued_on));
   const generatedAt = new Date().toISOString();
   const new48hCount = countNewIn48Hours(items, Date.parse(generatedAt));
   const searchVersion = createHash('sha256').update(JSON.stringify([items,educationPrograms])).digest('hex').slice(0, 12);
@@ -1215,7 +1227,7 @@ export function build(outputDir = path.join(ROOT, 'dist'), siteURL = DEFAULT_URL
         ? [['Limited offers', absolute('offers/')]]
         : [[category, absolute('category/' + item.category + '/')]]),
       [item.name, absolute(relative)]];
-    const offerLabel = isMainFreeOffer(item) ? planBadge(item) : 'Time-limited offer';
+    const offerLabel = item.discontinued_on ? 'Discontinued' : isMainFreeOffer(item) ? planBadge(item) : 'Time-limited offer';
     const schema = { '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', name: item.name + ' — ' + offerLabel, url: absolute(relative),
         description: item.free_limit + '. ' + item.watch_out,

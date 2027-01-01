@@ -90,3 +90,24 @@ test("offline report is explicitly unverified and emits all entries", async () =
   assert.match(result.markdown, /Sample Free/);
   assert.match(result.markdown, /last_checked/);
 });
+
+test("closure text in HTTP 200 requires review, scripts do not", async () => {
+  for (const [body, status] of [
+    ["Our service has been <b>permanently</b> discontinued", "possible_closure"],
+    ["<script>service_discontinued</script>Pricing", "reachable"],
+  ]) {
+    const result = await inspectUrl(sample.pricing_url, async () => new Response(body));
+    assert.equal(result.status, status);
+  }
+});
+
+test("retry missing and restricted pages once and recover transient failures", async () => {
+  for (const [codes, status] of [[[410,410], "not_found"], [[403,403], "restricted"],
+    [[429,200], "reachable"], [[503,502,200], "reachable"]]) {
+    const [result] = await audit([sample], {
+      request: async () => response(codes.shift()), pause: async () => {},
+    });
+    assert.equal(result.status, status);
+    assert.equal(codes.length, 0);
+  }
+});

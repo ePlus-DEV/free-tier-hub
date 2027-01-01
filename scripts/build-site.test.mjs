@@ -668,6 +668,16 @@ test('All services includes limited offers while the free-tier subset stays sepa
       const categoryHTML = fs.readFileSync(path.join(output, 'category', item.category, 'index.html'), 'utf8');
       assert.ok(!categoryHTML.includes('data-service-id="' + item.id + '"'), item.id);
       const detail = fs.readFileSync(path.join(output, 'service', item.id, 'index.html'), 'utf8');
+      if (item.discontinued_on) {
+        assert.match(detail, /Discontinued \| Free Tier Hub/);
+        assert.match(detail, /disabled>Offer unavailable/);
+        assert.match(detail, /Official closure notice/);
+        assert.match(detail, /name="robots" content="index,follow"/);
+        assert.match(offers, /data-offers-mode="discontinued"/);
+        assert.match(shard[item.id], /disabled>\+ Compare/);
+        assert.doesNotMatch(shard[item.id], /data-compare-add/);
+        continue;
+      }
       assert.ok(detail.includes('Time-limited offer | Free Tier Hub'), item.id);
       assert.ok(detail.includes('not an ongoing free tier'), item.id);
       assert.ok(detail.includes('TIME-LIMITED OFFER'), item.id);

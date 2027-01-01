@@ -288,7 +288,7 @@ import { compactQuantityText } from './compact-numbers.js';
         return response.json();
       }).then(function (items) {
         if (!Array.isArray(items) || !items.length) throw Error("Invalid catalog");
-        catalog = items.filter(function (item) { return valid(item.id) && typeof item.name === "string"; });
+        catalog = items.filter(function (item) { return !item.discontinued_on && valid(item.id) && typeof item.name === "string"; });
         catalog.forEach(function (item) { catalogMap[item.id] = item; });
         var missing = selected.filter(function (id) { return !catalogMap[id]; });
         selected = selected.filter(function (id) { return !!catalogMap[id]; });

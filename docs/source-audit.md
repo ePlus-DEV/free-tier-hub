@@ -6,13 +6,13 @@ The canonical catalog under [data/services/](../data/services/) is community mai
 
 ## Automated checks
 
-The read-only [Audit catalog official sources](../.github/workflows/audit-catalog-sources.yml) workflow runs **weekly on Monday at 03:00 UTC** and can be started manually via **Actions → Audit catalog official sources → Run workflow**.
+The scheduled [Audit catalog official sources](../.github/workflows/audit-catalog-sources.yml) workflow runs **daily at 03:17 UTC** and can be started manually via **Actions → Audit catalog official sources → Run workflow**.
 
-It checks each `pricing_url` with a timed HTTP request (five concurrent workers, redirects restricted to public HTTPS), detects 404/410, classifies 403/429 as **restricted**, and flags entries whose `last_checked` date is at least 30 days old. It also highlights `credit_card` and `commercial_use` values set to `check`.
+It checks each service `pricing_url` and education `source_url` with a timed HTTP request (eight concurrent workers, redirects restricted to public HTTPS), detects 404/410, classifies 403/429 as **restricted**, and flags entries whose `last_checked` date is at least 30 days old. It also highlights `credit_card` and `commercial_use` values set to `check`.
 
 The run Summary includes a report, and the **catalog-source-audit** artifact contains `report.md` and `report.json`, including URL status, age and review priority for every entry.
 
-The workflow uses Node.js 24 LTS and GitHub-hosted runners. It does **not** edit catalog data, update `last_checked`, create issues or merge PRs. A site may block robots, and HTTP 200 **does not prove a free allowance is accurate**.
+The workflow uses Node.js 24 LTS and GitHub-hosted runners. It does **not** edit catalog data, update `last_checked`, or merge PRs. A site may block robots, and HTTP 200 **does not prove a free allowance is accurate**.
 
 Run locally from the repository:
 
@@ -40,3 +40,10 @@ The offline mode checks age and unknown card/commercial policies without contact
 - **Routine:** URL reachable, recently reviewed, and no unknown card/commercial flags. This is not a factual certification.
 
 Treat the report as a triage queue, not a reliability score.
+
+
+## Link review
+
+The default branch maintains one bot Issue with up to 200 findings and a link to the full report. Restricted links stay in the report. Missing and restricted pages get one retry, timeouts, network errors and 5xx get two. The first 128 KiB of HTTP 200 responses are screened for closure notices.
+
+After manual confirmation, record `discontinued_on` (YYYY-MM-DD), update the allowance to explain the former terms and retain the official notice URL. The detail page stays indexed. Known closure notices stay in the report without reopening the Issue.
