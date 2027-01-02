@@ -1,0 +1,13 @@
+{
+  "id": "docmint-free",
+  "name": "DocMint Free",
+  "category": "developer-tools",
+  "plan": "ongoing",
+  "free_limit": "30 document credits per calendar month, reset on the 1st; Word, Excel and PowerPoint template filling through an HTTP API, with optional PDF output.",
+  "watch_out": "PDF conversion costs one extra credit per document. Requests return 402 once the monthly quota is spent; no overage billing. 25 MB per template and 120 requests per minute. No SLA; single EU instance with one PDF conversion at a time. Commercial use is not expressly covered in the terms.",
+  "pricing_url": "https://docmint.app.mintapis.com/#pricing",
+  "credit_card": "no",
+  "commercial_use": "check",
+  "deployment_model": "cloud",
+  "last_checked": "2027-01-02"
+}
